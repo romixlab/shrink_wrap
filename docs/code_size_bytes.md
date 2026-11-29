@@ -95,7 +95,10 @@ All five keep the wire format: every byte-level test of the workspace passes unc
 2. **`Error` has no payloads and is `#[repr(u32)]`**, and `read_u8` / `read_u16` / `read_u32` / `read_i16` /
    `read_i32` / `read_f32` are one function taking a length (`write_*` likewise, `read_bool` through one bit
    reader). `Result<u32, Error>` is now two registers, `Result<(), Error>` one with `Ok` as zero, and the bounds
-   checks exist once. Writing an integer no longer calls `memcpy`. **Breaking**: `Error::OutOfBoundsWriteUN`,
+   checks exist once. Writing an integer no longer calls `memcpy`. The 8- and 16-byte numbers (`u64`, `i64`,
+   `f64`, `u128`, `i128`) are a store of their width too, not a `copy_from_slice`: LLVM stops inlining that once a
+   firmware has enough call sites of it, and at `opt-level = "z"` a `u64` field then cost 52 more instructions on a
+   Cortex-M3. **Breaking**: `Error::OutOfBoundsWriteUN`,
    `OutOfBoundsReadUN` and `OutOfBoundsSplit` lost their `UNib32` payload (the bit count or length asked for).
    An `Error` of one byte was tried first and gained nothing: `Result<u32, Error>` stays in memory then.
 3. **Latched errors.** `BufReader` and `BufWriter` have `read_*_latch` / `write_*_latch` methods for `bool` and the

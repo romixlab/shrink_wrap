@@ -8,6 +8,7 @@ use shrink_wrap::prelude::*;
 
 const MAX_SERIES: usize = 64;
 
+// --8<-- [start:ring_types]
 #[derive_shrink_wrap(owned, derive(Debug, PartialEq))]
 struct TierHeaderOwned {
     magic: u32,
@@ -37,12 +38,14 @@ struct CoarseRecordOwned {
     size: TailSize<2>,
     values: Vec<Stat>,
 }
+// --8<-- [end:ring_types]
 
 const FINE_RECORD: usize = 4 + 2 + MAX_SERIES * 4 + 2;
 const COARSE_RECORD: usize = 4 + 2 + MAX_SERIES * 3 * 4 + 2;
 
 #[test]
 fn history_header_and_records() {
+    // --8<-- [start:ring_header]
     let header = TierHeaderOwned {
         magic: u32::from_le_bytes(*b"TMH2"),
         size: TailSize(0),
@@ -60,6 +63,7 @@ fn history_header_and_records() {
     let back = TierHeaderOwned::from_ww_bytes_owned(&region).unwrap();
     assert_eq!(back.names, header.names);
     assert_eq!(back.size, TailSize(19));
+    // --8<-- [end:ring_header]
     assert_eq!(bytes.len(), 25);
 
     // a record sized to the series in use
@@ -103,6 +107,7 @@ fn history_header_and_records() {
 
 // ---- 2. ask / serve frames (the mesh watcher's `src/main.rs`, `ask_wire`)
 
+// --8<-- [start:ask_types]
 #[derive_shrink_wrap(owned, derive(Debug, PartialEq))]
 pub struct AskRequestOwned {
     pub service: String,
@@ -114,7 +119,9 @@ pub enum AskReplyOwned {
     Ok(Vec<u8>),
     Err(String),
 }
+// --8<-- [end:ask_types]
 
+// --8<-- [start:frame_fns]
 fn frame<T: SerializeShrinkWrapOwned>(msg: &T, cap: usize) -> Result<Vec<u8>, String> {
     let body = msg.to_ww_bytes_owned().map_err(|e| e.to_string())?;
     if body.len() > cap {
@@ -142,9 +149,11 @@ fn unframe<T: DeserializeShrinkWrapOwned>(bytes: &[u8], cap: usize) -> Result<T,
     }
     T::from_ww_bytes_owned(body).map_err(|e| e.to_string())
 }
+// --8<-- [end:frame_fns]
 
 #[test]
 fn ask_frames() {
+    // --8<-- [start:ask_bytes]
     let req = AskRequestOwned {
         service: "history".into(),
         body: br#"{"range":"24h"}"#.to_vec(),
@@ -155,6 +164,7 @@ fn ask_frames() {
         bytes,
         hex!("18  68 69 73 74 6F 72 79  7B 22 72 61 6E 67 65 22 3A 22 32 34 68 22 7D  07 97")
     );
+    // --8<-- [end:ask_bytes]
     assert_eq!(bytes[0] as usize, bytes.len() - 1);
     assert_eq!(unframe::<AskRequestOwned>(&bytes, 16 * 1024).unwrap(), req);
     assert!(unframe::<AskRequestOwned>(&bytes, 4).is_err());
@@ -177,6 +187,7 @@ fn ask_frames() {
 
 // ---- 3. a small gossip message: schema choice
 
+// --8<-- [start:session_type]
 #[derive_shrink_wrap(owned, derive(Debug, PartialEq))]
 struct SessionOwned {
     name: String,
@@ -184,9 +195,11 @@ struct SessionOwned {
     cpu_percent: u8,
     mem_mib: UVlq32,
 }
+// --8<-- [end:session_type]
 
 #[test]
 fn gossip_schema() {
+    // --8<-- [start:session_bytes]
     let s = SessionOwned {
         name: "my-laptop1".into(),
         busy: true,
@@ -198,6 +211,7 @@ fn gossip_schema() {
         bytes,
         hex!("6D 79 2D 6C 61 70 74 6F 70 31  80  2A  84 00  29")
     );
+    // --8<-- [end:session_bytes]
     assert_eq!(SessionOwned::from_ww_bytes_owned(&bytes).unwrap(), s);
     let json = r#"{"name":"my-laptop1","busy":true,"cpu_percent":42,"mem_mib":512}"#;
     assert_eq!(json.len(), 64);

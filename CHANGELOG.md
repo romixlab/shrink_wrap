@@ -583,6 +583,7 @@ Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
 - Special types are split into a page each: `TailSize`, array types, in-place lists and sparse slots.
 - The series page is split into four: overview, sizes, the device store and cost, with tested code.
 - The showcase is split into bits and numbers, flags and lengths, and borrowing and patching, with tested code.
+- The use cases are split into ring files, request frames and small messages, with tested code.
 - Fixed, head and tail, and sparse layouts have a page each, with tested code and figures.
 - New logo in the README: a heatshrink sleeve shrunk onto wire_weaver's twisted pair, light and dark; replaces the
   old one with the Rust gear

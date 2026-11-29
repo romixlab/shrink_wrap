@@ -1,0 +1,154 @@
+<svg class="ww-svg" viewBox="0 0 822 296" width="822" height="296" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>A head of constant length and the tail after it</title>
+  <desc>The head is seven bytes: the channel, the bit that says glitch is present, the count of errors, the length of the name and the defer bit. The tail holds the glitch, the error 0A0B and the two letters of the name.</desc>
+  <text x="4" y="45" class="strong">Transmit</text>
+  <text x="186" y="22" text-anchor="middle" class="mono">07</text>
+  <text x="298" y="22" text-anchor="middle" class="mono">80</text>
+  <text x="410" y="22" text-anchor="middle" class="mono">01</text>
+  <text x="522" y="22" text-anchor="middle" class="mono">00</text>
+  <text x="634" y="22" text-anchor="middle" class="mono">02</text>
+  <text x="746" y="22" text-anchor="middle" class="mono">00</text>
+  <text x="186" y="118" text-anchor="middle" class="mono">80</text>
+  <text x="298" y="118" text-anchor="middle" class="mono">01</text>
+  <text x="410" y="118" text-anchor="middle" class="mono">04</text>
+  <text x="522" y="118" text-anchor="middle" class="mono">03</text>
+  <text x="634" y="118" text-anchor="middle" class="mono">0B</text>
+  <text x="746" y="118" text-anchor="middle" class="mono">0A</text>
+  <text x="186" y="214" text-anchor="middle" class="mono">74</text>
+  <text x="298" y="214" text-anchor="middle" class="mono">78</text>
+  <rect x="130" y="30" width="112" height="24" class="tint-blue"/>
+  <text x="186" y="70" text-anchor="middle" class="small">channel</text>
+  <rect x="242" y="30" width="14" height="24" class="tint-amber"/>
+  <text x="249" y="86" text-anchor="middle" class="small">glitch?</text>
+  <rect x="256" y="30" width="98" height="24" class="faint"/>
+  <text x="305" y="70" text-anchor="middle" class="small">padding</text>
+  <rect x="354" y="30" width="224" height="24" class="tint-amber"/>
+  <text x="466" y="86" text-anchor="middle" class="small">errors</text>
+  <rect x="578" y="30" width="224" height="24" class="tint-amber"/>
+  <text x="690" y="70" text-anchor="middle" class="small">name length</text>
+  <rect x="130" y="126" width="14" height="24" class="tint-green"/>
+  <text x="137" y="182" text-anchor="middle" class="small">defer</text>
+  <rect x="144" y="126" width="98" height="24" class="faint"/>
+  <text x="193" y="166" text-anchor="middle" class="small">padding</text>
+  <rect x="242" y="126" width="336" height="24" class="tint-blue"/>
+  <text x="410" y="182" text-anchor="middle" class="small">glitch</text>
+  <rect x="578" y="126" width="224" height="24" class="tint-green"/>
+  <text x="690" y="166" text-anchor="middle" class="small">error</text>
+  <rect x="130" y="222" width="224" height="24" class="tint-blue"/>
+  <text x="242" y="278" text-anchor="middle" class="small">name</text>
+  <path d="M130 26 V54" class="line"/>
+  <path d="M144 48 V54" class="thin"/>
+  <path d="M158 48 V54" class="thin"/>
+  <path d="M172 48 V54" class="thin"/>
+  <path d="M186 48 V54" class="thin"/>
+  <path d="M200 48 V54" class="thin"/>
+  <path d="M214 48 V54" class="thin"/>
+  <path d="M228 48 V54" class="thin"/>
+  <path d="M242 26 V54" class="line"/>
+  <path d="M256 48 V54" class="thin"/>
+  <path d="M270 48 V54" class="thin"/>
+  <path d="M284 48 V54" class="thin"/>
+  <path d="M298 48 V54" class="thin"/>
+  <path d="M312 48 V54" class="thin"/>
+  <path d="M326 48 V54" class="thin"/>
+  <path d="M340 48 V54" class="thin"/>
+  <path d="M354 26 V54" class="line"/>
+  <path d="M368 48 V54" class="thin"/>
+  <path d="M382 48 V54" class="thin"/>
+  <path d="M396 48 V54" class="thin"/>
+  <path d="M410 48 V54" class="thin"/>
+  <path d="M424 48 V54" class="thin"/>
+  <path d="M438 48 V54" class="thin"/>
+  <path d="M452 48 V54" class="thin"/>
+  <path d="M466 26 V54" class="line"/>
+  <path d="M480 48 V54" class="thin"/>
+  <path d="M494 48 V54" class="thin"/>
+  <path d="M508 48 V54" class="thin"/>
+  <path d="M522 48 V54" class="thin"/>
+  <path d="M536 48 V54" class="thin"/>
+  <path d="M550 48 V54" class="thin"/>
+  <path d="M564 48 V54" class="thin"/>
+  <path d="M578 26 V54" class="line"/>
+  <path d="M592 48 V54" class="thin"/>
+  <path d="M606 48 V54" class="thin"/>
+  <path d="M620 48 V54" class="thin"/>
+  <path d="M634 48 V54" class="thin"/>
+  <path d="M648 48 V54" class="thin"/>
+  <path d="M662 48 V54" class="thin"/>
+  <path d="M676 48 V54" class="thin"/>
+  <path d="M690 26 V54" class="line"/>
+  <path d="M704 48 V54" class="thin"/>
+  <path d="M718 48 V54" class="thin"/>
+  <path d="M732 48 V54" class="thin"/>
+  <path d="M746 48 V54" class="thin"/>
+  <path d="M760 48 V54" class="thin"/>
+  <path d="M774 48 V54" class="thin"/>
+  <path d="M788 48 V54" class="thin"/>
+  <path d="M802 26 V54" class="line"/>
+  <path d="M130 122 V150" class="line"/>
+  <path d="M144 144 V150" class="thin"/>
+  <path d="M158 144 V150" class="thin"/>
+  <path d="M172 144 V150" class="thin"/>
+  <path d="M186 144 V150" class="thin"/>
+  <path d="M200 144 V150" class="thin"/>
+  <path d="M214 144 V150" class="thin"/>
+  <path d="M228 144 V150" class="thin"/>
+  <path d="M242 122 V150" class="line"/>
+  <path d="M256 144 V150" class="thin"/>
+  <path d="M270 144 V150" class="thin"/>
+  <path d="M284 144 V150" class="thin"/>
+  <path d="M298 144 V150" class="thin"/>
+  <path d="M312 144 V150" class="thin"/>
+  <path d="M326 144 V150" class="thin"/>
+  <path d="M340 144 V150" class="thin"/>
+  <path d="M354 122 V150" class="line"/>
+  <path d="M368 144 V150" class="thin"/>
+  <path d="M382 144 V150" class="thin"/>
+  <path d="M396 144 V150" class="thin"/>
+  <path d="M410 144 V150" class="thin"/>
+  <path d="M424 144 V150" class="thin"/>
+  <path d="M438 144 V150" class="thin"/>
+  <path d="M452 144 V150" class="thin"/>
+  <path d="M466 122 V150" class="line"/>
+  <path d="M480 144 V150" class="thin"/>
+  <path d="M494 144 V150" class="thin"/>
+  <path d="M508 144 V150" class="thin"/>
+  <path d="M522 144 V150" class="thin"/>
+  <path d="M536 144 V150" class="thin"/>
+  <path d="M550 144 V150" class="thin"/>
+  <path d="M564 144 V150" class="thin"/>
+  <path d="M578 122 V150" class="line"/>
+  <path d="M592 144 V150" class="thin"/>
+  <path d="M606 144 V150" class="thin"/>
+  <path d="M620 144 V150" class="thin"/>
+  <path d="M634 144 V150" class="thin"/>
+  <path d="M648 144 V150" class="thin"/>
+  <path d="M662 144 V150" class="thin"/>
+  <path d="M676 144 V150" class="thin"/>
+  <path d="M690 122 V150" class="line"/>
+  <path d="M704 144 V150" class="thin"/>
+  <path d="M718 144 V150" class="thin"/>
+  <path d="M732 144 V150" class="thin"/>
+  <path d="M746 144 V150" class="thin"/>
+  <path d="M760 144 V150" class="thin"/>
+  <path d="M774 144 V150" class="thin"/>
+  <path d="M788 144 V150" class="thin"/>
+  <path d="M802 122 V150" class="line"/>
+  <path d="M130 218 V246" class="line"/>
+  <path d="M144 240 V246" class="thin"/>
+  <path d="M158 240 V246" class="thin"/>
+  <path d="M172 240 V246" class="thin"/>
+  <path d="M186 240 V246" class="thin"/>
+  <path d="M200 240 V246" class="thin"/>
+  <path d="M214 240 V246" class="thin"/>
+  <path d="M228 240 V246" class="thin"/>
+  <path d="M242 218 V246" class="line"/>
+  <path d="M256 240 V246" class="thin"/>
+  <path d="M270 240 V246" class="thin"/>
+  <path d="M284 240 V246" class="thin"/>
+  <path d="M298 240 V246" class="thin"/>
+  <path d="M312 240 V246" class="thin"/>
+  <path d="M326 240 V246" class="thin"/>
+  <path d="M340 240 V246" class="thin"/>
+  <path d="M354 218 V246" class="line"/>
+</svg>

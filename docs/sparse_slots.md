@@ -8,7 +8,7 @@ An `OptionAnyVec` is a list of optional slots whose values can have different ty
 written. It suits messages that carry some of many things, such as the properties that changed since the last update.
 
 The type is a building block. Both sides know the type of each slot, which isn't stored, and slots are numbered from
-0. If you want a struct with one optional field per slot, use a [`sparse` struct](layouts.md#sparse-a-struct-of-optional-fields),
+0. If you want a struct with one optional field per slot, use a [`sparse` struct](sparse.md),
 which is built on top of it.
 
 ## Writing and reading

@@ -9,6 +9,8 @@ const BIT_PX: u32 = 14;
 const ROW_PX: u32 = 96;
 /// Room for the strip's name, left of the first byte.
 const NAME_PX: u32 = 130;
+/// A longer strip continues on the next row, so that its text stays readable.
+const ROW_BYTES: usize = 6;
 
 /// What a run of bits holds, and with it its colour.
 #[derive(Clone, Copy)]
@@ -48,8 +50,10 @@ pub struct Strip<'a> {
 /// When the fields of a strip don't add up to its bytes.
 pub fn byte_strips(title: &str, description: &str, strips: &[Strip<'_>]) -> String {
     let longest = strips.iter().map(|s| s.bytes.len()).max().unwrap_or(0);
-    let width = NAME_PX + u32::try_from(longest).expect("a short strip") * 8 * BIT_PX + 20;
-    let height = u32::try_from(strips.len()).expect("a few strips") * ROW_PX + 8;
+    let longest = longest.min(ROW_BYTES);
+    let width = NAME_PX + u32::try_from(longest).expect("a short row") * 8 * BIT_PX + 20;
+    let row_count: usize = strips.iter().map(|s| rows(s.bytes.len())).sum();
+    let height = u32::try_from(row_count).expect("a few rows") * ROW_PX + 8;
     let mut svg = String::new();
     let out = &mut svg;
     line(
@@ -64,10 +68,15 @@ pub fn byte_strips(title: &str, description: &str, strips: &[Strip<'_>]) -> Stri
     let mut top = 8;
     for strip in strips {
         draw(out, strip, top);
-        top += ROW_PX;
+        top += u32::try_from(rows(strip.bytes.len())).expect("a few rows") * ROW_PX;
     }
     line(out, format_args!("</svg>"));
     svg
+}
+
+/// The rows a strip of `bytes` takes.
+fn rows(bytes: usize) -> usize {
+    bytes.div_ceil(ROW_BYTES).max(1)
 }
 
 fn draw(out: &mut String, strip: &Strip<'_>, top: u32) {
@@ -86,8 +95,59 @@ fn draw(out: &mut String, strip: &Strip<'_>, top: u32) {
             escape(strip.name)
         ),
     );
+    let row_bits = u32::try_from(ROW_BYTES).expect("a short row") * 8;
+    let mut row_top = top;
+    for row in strip.bytes.chunks(ROW_BYTES) {
+        draw_bytes(out, row, row_top);
+        row_top += ROW_PX;
+    }
+    let mut start = 0;
+    for (index, (bits, kind, label)) in strip.fields.iter().enumerate() {
+        // A field that crosses the end of a row is drawn in parts, labelled once.
+        let mut at = start;
+        start += bits;
+        let mut label = Some(*label);
+        while at < start {
+            let row_end = (at / row_bits + 1) * row_bits;
+            let part = start.min(row_end) - at;
+            let x = NAME_PX + (at % row_bits) * BIT_PX;
+            let wide = part * BIT_PX;
+            let row_top = top + at / row_bits * ROW_PX;
+            line(
+                out,
+                format_args!(
+                    "  <rect x=\"{x}\" y=\"{}\" width=\"{wide}\" height=\"24\" class=\"{}\"/>",
+                    row_top + 22,
+                    kind.class()
+                ),
+            );
+            if let Some(label) = label.take() {
+                // Labels of neighbours alternate between two lines, so short fields don't overlap.
+                let label_y = row_top + if index % 2 == 0 { 62 } else { 78 };
+                line(
+                    out,
+                    format_args!(
+                        "  <text x=\"{}\" y=\"{label_y}\" text-anchor=\"middle\" class=\"small\">{}</text>",
+                        x + wide / 2,
+                        escape(label)
+                    ),
+                );
+            }
+            at += part;
+        }
+    }
+    // Byte boundaries and bit ticks over the fields.
+    let mut row_top = top;
+    for row in strip.bytes.chunks(ROW_BYTES) {
+        draw_ticks(out, row.len(), row_top);
+        row_top += ROW_PX;
+    }
+}
+
+/// The value of each byte, above its bits.
+fn draw_bytes(out: &mut String, bytes: &[u8], top: u32) {
     let mut x = NAME_PX;
-    for byte in &strip.bytes {
+    for byte in bytes {
         line(
             out,
             format_args!(
@@ -98,32 +158,11 @@ fn draw(out: &mut String, strip: &Strip<'_>, top: u32) {
         );
         x += 8 * BIT_PX;
     }
+}
+
+fn draw_ticks(out: &mut String, bytes: usize, top: u32) {
     let mut x = NAME_PX;
-    for (index, (bits, kind, label)) in strip.fields.iter().enumerate() {
-        let wide = bits * BIT_PX;
-        line(
-            out,
-            format_args!(
-                "  <rect x=\"{x}\" y=\"{}\" width=\"{wide}\" height=\"24\" class=\"{}\"/>",
-                top + 22,
-                kind.class()
-            ),
-        );
-        // Labels of neighbours alternate between two lines, so short fields don't overlap.
-        let label_y = top + if index % 2 == 0 { 62 } else { 78 };
-        line(
-            out,
-            format_args!(
-                "  <text x=\"{}\" y=\"{label_y}\" text-anchor=\"middle\" class=\"small\">{}</text>",
-                x + wide / 2,
-                escape(label)
-            ),
-        );
-        x += wide;
-    }
-    // Byte boundaries and bit ticks over the fields.
-    let mut bit_x = NAME_PX;
-    for index in 0..=strip.bytes.len() * 8 {
+    for index in 0..=bytes * 8 {
         let (class, from) = if index % 8 == 0 {
             ("line", top + 18)
         } else {
@@ -132,11 +171,11 @@ fn draw(out: &mut String, strip: &Strip<'_>, top: u32) {
         line(
             out,
             format_args!(
-                "  <path d=\"M{bit_x} {from} V{}\" class=\"{class}\"/>",
+                "  <path d=\"M{x} {from} V{}\" class=\"{class}\"/>",
                 top + 46
             ),
         );
-        bit_x += BIT_PX;
+        x += BIT_PX;
     }
 }
 

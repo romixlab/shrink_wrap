@@ -543,7 +543,7 @@ for humans and AI agents alike.
   (increasing, gaps allowed, a present value in a gap is `Error::OptionAnyVecUnknownSlot`); a nested sparse struct
   is one slot. Fields are only appended. A non-`Option` field or a combination with `final_structure` / `sized` /
   `self_describing` / `fixed_layout` / `head_tail` is a compile error. For the per trait level `<Level>Update` of
-  SRV-18 (`docs/layouts.md`, `docs/evolution/rules.md`; test `shrink_wrap/tests/sparse.rs`, fuzz
+  SRV-18 (`docs/sparse.md`, `docs/evolution/rules.md`; test `shrink_wrap/tests/sparse.rs`, fuzz
   `shrink-wrap-option-any-vec`). `ww_self` carries the flag (`ItemStruct::sparse`, `Field::slot`, TOOL-11), so a
   dynamic decoder (`ValueOwned`, the `ww` CLI, `wire_weaver_py`) reads a sparse struct correctly.
 - 📋 **DER-5 `#[since = "w1.2"]` on fields** — generate correct evolution code from it (the derive keeps the text,

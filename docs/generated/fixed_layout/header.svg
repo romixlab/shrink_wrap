@@ -1,0 +1,87 @@
+<svg class="ww-svg" viewBox="0 0 822 200" width="822" height="200" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>A header with a fixed layout</title>
+  <desc>Seven bytes: the urgent bit and the three bits of retries with padding, the count 1234, the id 9 of the inner type, the presence bit of extra with padding, and the number BEEF.</desc>
+  <text x="4" y="45" class="strong">Header</text>
+  <text x="186" y="22" text-anchor="middle" class="mono">D0</text>
+  <text x="298" y="22" text-anchor="middle" class="mono">34</text>
+  <text x="410" y="22" text-anchor="middle" class="mono">12</text>
+  <text x="522" y="22" text-anchor="middle" class="mono">09</text>
+  <text x="634" y="22" text-anchor="middle" class="mono">80</text>
+  <text x="746" y="22" text-anchor="middle" class="mono">EF</text>
+  <text x="186" y="118" text-anchor="middle" class="mono">BE</text>
+  <rect x="130" y="30" width="14" height="24" class="tint-blue"/>
+  <text x="137" y="70" text-anchor="middle" class="small">urgent</text>
+  <rect x="144" y="30" width="42" height="24" class="tint-green"/>
+  <text x="165" y="86" text-anchor="middle" class="small">retries</text>
+  <rect x="186" y="30" width="56" height="24" class="faint"/>
+  <text x="214" y="70" text-anchor="middle" class="small">padding</text>
+  <rect x="242" y="30" width="224" height="24" class="tint-blue"/>
+  <text x="354" y="86" text-anchor="middle" class="small">count</text>
+  <rect x="466" y="30" width="112" height="24" class="tint-green"/>
+  <text x="522" y="70" text-anchor="middle" class="small">inner.id</text>
+  <rect x="578" y="30" width="14" height="24" class="tint-amber"/>
+  <text x="585" y="86" text-anchor="middle" class="small">extra?</text>
+  <rect x="592" y="30" width="98" height="24" class="faint"/>
+  <text x="641" y="70" text-anchor="middle" class="small">padding</text>
+  <rect x="690" y="30" width="112" height="24" class="tint-blue"/>
+  <text x="746" y="86" text-anchor="middle" class="small">extra</text>
+  <rect x="130" y="126" width="112" height="24" class="tint-blue"/>
+  <path d="M130 26 V54" class="line"/>
+  <path d="M144 48 V54" class="thin"/>
+  <path d="M158 48 V54" class="thin"/>
+  <path d="M172 48 V54" class="thin"/>
+  <path d="M186 48 V54" class="thin"/>
+  <path d="M200 48 V54" class="thin"/>
+  <path d="M214 48 V54" class="thin"/>
+  <path d="M228 48 V54" class="thin"/>
+  <path d="M242 26 V54" class="line"/>
+  <path d="M256 48 V54" class="thin"/>
+  <path d="M270 48 V54" class="thin"/>
+  <path d="M284 48 V54" class="thin"/>
+  <path d="M298 48 V54" class="thin"/>
+  <path d="M312 48 V54" class="thin"/>
+  <path d="M326 48 V54" class="thin"/>
+  <path d="M340 48 V54" class="thin"/>
+  <path d="M354 26 V54" class="line"/>
+  <path d="M368 48 V54" class="thin"/>
+  <path d="M382 48 V54" class="thin"/>
+  <path d="M396 48 V54" class="thin"/>
+  <path d="M410 48 V54" class="thin"/>
+  <path d="M424 48 V54" class="thin"/>
+  <path d="M438 48 V54" class="thin"/>
+  <path d="M452 48 V54" class="thin"/>
+  <path d="M466 26 V54" class="line"/>
+  <path d="M480 48 V54" class="thin"/>
+  <path d="M494 48 V54" class="thin"/>
+  <path d="M508 48 V54" class="thin"/>
+  <path d="M522 48 V54" class="thin"/>
+  <path d="M536 48 V54" class="thin"/>
+  <path d="M550 48 V54" class="thin"/>
+  <path d="M564 48 V54" class="thin"/>
+  <path d="M578 26 V54" class="line"/>
+  <path d="M592 48 V54" class="thin"/>
+  <path d="M606 48 V54" class="thin"/>
+  <path d="M620 48 V54" class="thin"/>
+  <path d="M634 48 V54" class="thin"/>
+  <path d="M648 48 V54" class="thin"/>
+  <path d="M662 48 V54" class="thin"/>
+  <path d="M676 48 V54" class="thin"/>
+  <path d="M690 26 V54" class="line"/>
+  <path d="M704 48 V54" class="thin"/>
+  <path d="M718 48 V54" class="thin"/>
+  <path d="M732 48 V54" class="thin"/>
+  <path d="M746 48 V54" class="thin"/>
+  <path d="M760 48 V54" class="thin"/>
+  <path d="M774 48 V54" class="thin"/>
+  <path d="M788 48 V54" class="thin"/>
+  <path d="M802 26 V54" class="line"/>
+  <path d="M130 122 V150" class="line"/>
+  <path d="M144 144 V150" class="thin"/>
+  <path d="M158 144 V150" class="thin"/>
+  <path d="M172 144 V150" class="thin"/>
+  <path d="M186 144 V150" class="thin"/>
+  <path d="M200 144 V150" class="thin"/>
+  <path d="M214 144 V150" class="thin"/>
+  <path d="M228 144 V150" class="thin"/>
+  <path d="M242 122 V150" class="line"/>
+</svg>

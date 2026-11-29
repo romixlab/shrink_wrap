@@ -320,7 +320,7 @@ for humans and AI agents alike.
   on such a method argument), `I16` (was missing), `From` / `TryFrom` to and from the backing integer. The dynamic
   client and Python already handled them, now tested byte for byte against derived types; the C runtime has the
   bit reads. Same wire format (`shrink_wrap/tests/sub_byte.rs`, `tests/dynamic`, `tests/methods`,
-  `docs/showcase.md#bit-sized-fields-and-variant-payloads-a-7-or-10-bit-i2c-address`).
+  `docs/showcase.md#a-7-bit-or-a-10-bit-address`).
 - ✅ **SW-47 `#[future_version]` variant by default**: the derive adds `Unknown(u32)` to every `Unsized` enum with a
   free discriminant; `no_future_version` opts out (framework enums whose readers must fail: `ww_self` model,
   `MultiIndex`), `future_version = Name` renames it, `final_structure` / `self_describing` / `sized` enums only get it
@@ -361,7 +361,7 @@ for humans and AI agents alike.
   DER-14) and enums, `#[series(opaque)]` fields, compile errors naming the field for what v1 doesn't take, on
   `ww_si` quantities and `ww_numeric::NumericValue` (`shrink_wrap/tests/series_derive.rs`,
   `ww_stdlib/ww_si/tests/series.rs`); docs (`docs/series.md`, the layout in
-  `docs/wire_format.md#seriest`, worked bytes in `docs/showcase.md#compressed-columns-seriest`).
+  `docs/wire_format.md#seriest`, worked bytes in `docs/series.md#items-that-are-structs`).
   `Series<T>` is usable today in any property, method or stream item; a dynamic (non-generated) decoder and
   batching a stream or property into `Series<Timed<T>>` automatically build on it as their own items (CLT-29,
   API-41), not blocking this one.

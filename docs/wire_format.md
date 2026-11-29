@@ -36,10 +36,10 @@ ShrinkWrap never writes a length where the value starts:
 1. When a value's size can't be known up front, a slot is reserved at the back of the buffer.
 2. The value is written normally from the front.
 3. The slot is filled in with the now-known size, as a variable-length `UNib32` (see the
-   [showcase](showcase.md#unib32-variable-length-numbers-by-the-nibble)).
+   [showcase](showcase.md#numbers-by-the-nibble)).
 
 Several slots stack up back to front, forming a FIFO that a reader consumes in the same order while walking the
-buffer forward. The [showcase](showcase.md#the-fifo-of-lengths-why-strings-can-come-before-their-length) has a
+buffer forward. The [showcase](showcase_flags.md#lengths-at-the-back) has a
 worked byte-by-byte example.
 
 While it waits to be encoded, a slot of `BufWriter` is a `u16`: 2 bytes of the buffer, and a list, string or nested
@@ -252,7 +252,7 @@ let value = MyType::from_ww_bytes_owned(&bytes)?;        // DeserializeShrinkWra
 
 These are what every example on this site calls. `BufWriter` / `BufReader` and `write` / `read` only matter for a
 hand-written type, a streaming API on top of ShrinkWrap (see the
-[builder pattern](showcase.md#patching-a-discriminant-after-youve-already-started-writing-its-payload)), or
+[builder pattern](showcase_borrow.md#choosing-the-variant-after-the-payload)), or
 anything else that needs more control than one call.
 
 ## Encodings of the special types
@@ -276,7 +276,7 @@ hand with `BufWriter::reserve_tail_size()` and `backfill_tail_size()`:
 3. align to a byte and fill the slot in.
 
 On read: read the slot, `split()` the reader to that many bytes, read the rest from the split. The
-[showcase](showcase.md#bounding-a-value-from-the-inside-with-tailsize) has the bytes.
+[showcase](tail_size.md) has the bytes.
 
 ### `UN` and `IN`
 
@@ -326,7 +326,7 @@ alignment in between.
 
     Pure bit operations: NaN payloads, `-0.0` and infinities round-trip exactly.
 
-The [showcase](showcase.md#compressed-sequences-of-numbers-series) has the bytes.
+The [showcase](series.md) has the bytes.
 
 ### `OptionAnyVec`
 
@@ -360,13 +360,13 @@ Header bits from a nibble boundary:
 | index list | `4 + 4·(nibbles(count) + Σ nibbles(delta))`            |
 
 Dense wins for clustered sets up to a few dozen slots, the index list for a few slots among many, two-level for a
-few dense clusters far apart. The [showcase](showcase.md#sparse-updates-with-optionanyvec) has the numbers.
+few dense clusters far apart. The [showcase](sparse_slots.md#how-much-it-saves) has the numbers.
 
 ### `Series<T>`
 
 SW-60. What [`Series<T>` is for and when to reach for it](series.md) is its own page; this is the bit-level layout.
 All bit-level codes below write most significant bit first through the bit cursor, with no alignment unless stated;
-`nib(x)` is the [`UNib32`](showcase.md#unib32-variable-length-numbers-by-the-nibble) code written through the bit
+`nib(x)` is the [`UNib32`](showcase.md#numbers-by-the-nibble) code written through the bit
 cursor without nibble alignment.
 
 ```text
@@ -467,5 +467,5 @@ newer reader reading older data). A `final_structure` / `self_describing` / `siz
 inside a `Series` either, exactly as in plain form. A new enum variant an older reader doesn't know fails with
 `Error::EnumFutureVersionOrMalformedData`, as a plain decode of that item would.
 
-The [showcase](showcase.md#compressed-columns-seriest) has a 4-item example worked out byte by byte, including a
+The [showcase](series.md#items-that-are-structs) has a 4-item example worked out byte by byte, including a
 column restart.

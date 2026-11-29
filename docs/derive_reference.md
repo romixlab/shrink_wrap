@@ -196,7 +196,7 @@ enum ErrorCode { NotFound, Timeout, /* ... */ }
 
 Every generated enum gets an inherent `fn discriminant(&self) -> <repr's native type>`, whether or not
 [`discriminants`](#discriminants-enums-only) is used. How to pick a width, and when an `Option<bool>` beats an enum:
-[showcase](showcase.md#picking-an-enums-discriminant-width-and-when-optionbool-beats-it).
+[showcase](showcase_flags.md#the-width-of-a-discriminant).
 
 ### `no_future_version`, `future_version = <Name>` (enums only)
 
@@ -297,7 +297,7 @@ fn discriminant_ahead_of_time() {
 
 This is how `ww_client_server`'s response builder writes a placeholder discriminant up front, then patches it once
 the actual variant is known (see the
-[showcase](showcase.md#patching-a-discriminant-after-youve-already-started-writing-its-payload)).
+[showcase](showcase_borrow.md#choosing-the-variant-after-the-payload)).
 
 ### `#[cfg(..)]` on enum variants
 
@@ -728,7 +728,7 @@ It is a promise the impl's tests check: a value past it doesn't fit a buffer siz
 | Attribute               | On                       | What it does                                                                                                     |
 |-------------------------|--------------------------|------------------------------------------------------------------------------------------------------------------|
 | `#[default = expr]`     | struct fields            | added in a later version, read as `expr` from older data, also by a derived `serde::Deserialize` ([evolving types](derive.md#evolving-types)); on method and stream function arguments too, see [methods](../api/methods.md#arguments-that-evolve) |
-| `#[flag]`               | a `bool` field           | moves the presence flag of the later `Option` / `Result` field of the same name here, to pack it with other small fields ([showcase](showcase.md#relocating-presence-flags-with-flag)) |
+| `#[flag]`               | a `bool` field           | moves the presence flag of the later `Option` / `Result` field of the same name here, to pack it with other small fields ([showcase](showcase_flags.md#moving-a-flag-next-to-other-small-fields)) |
 | `#[slot = N]`           | fields of a `sparse` struct | places the field at slot `N` ([sparse](sparse.md))                       |
 | `#[future_version]`     | the last enum variant    | holds discriminants from a newer version ([above](#no_future_version-future_version-name-enums-only))            |
 | `#[cfg(..)]`            | enum variants            | compiles the variant out ([above](#cfg-on-enum-variants))                                                        |

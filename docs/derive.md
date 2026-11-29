@@ -165,4 +165,4 @@ The [derive reference](derive_reference.md) has all of them, among them `cfg_att
 ## Where to go next
 
 - [Size assumptions](size_assumptions.md): smaller types that can't change any more.
-- [Types in depth](../types.md): bounded lists, recursive and generic types in an API.
+- [Types in an API](../advanced/generic_types.md): bounded lists, recursive and generic types in an API.

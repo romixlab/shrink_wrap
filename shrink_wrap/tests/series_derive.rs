@@ -58,6 +58,12 @@ where
     let bytes = Series::new(items).to_ww_bytes_owned().unwrap();
     let back = SeriesOwned::<T>::from_ww_bytes_owned(&bytes).unwrap();
     assert_eq!(back.0, items);
+    // the borrowed side: iterating opens the columns without walking the last one (`open`)
+    let borrowed: Result<Vec<T>, _> = Series::<T>::from_ww_bytes(&bytes)
+        .unwrap()
+        .try_iter()
+        .collect();
+    assert_eq!(borrowed.unwrap(), items);
     let mut buf = vec![0u8; bytes.len() + 64];
     assert_eq!(
         Series::new(items).to_ww_bytes(&mut buf).unwrap(),
@@ -643,6 +649,107 @@ fn validate_group_agrees_with_skim() {
         .collect();
     let bytes = SeriesOwned(outer).to_ww_bytes_owned().unwrap();
     validate_agrees_with_skim::<OuterOwned>(&bytes);
+}
+
+/// `open` (iterating) of the group `skim` accepted: with `end` it leaves the reader where `skim` does, and with or
+/// without it the cursors give the items `skim`'s do. On truncated or flipped bytes it never panics.
+fn open_agrees_with_skim<T>(bytes: &[u8])
+where
+    T: for<'i> SeriesColumns<'i> + PartialEq + core::fmt::Debug,
+{
+    use shrink_wrap::series::{Level, RootCtx};
+    fn items<'i, T: SeriesColumns<'i>>(
+        mut r: T::Reader,
+        n: usize,
+    ) -> Result<Vec<T>, ShrinkWrapError> {
+        (0..n).map(|_| T::next(&mut r, false)).collect()
+    }
+    let mut rd = BufReader::new(bytes);
+    let n = rd.read_unib32().unwrap() as usize;
+    let mut rd_s = rd;
+    let skimmed = T::skim(&mut rd_s, RootCtx::new(n), Level::Outermost).unwrap();
+    let expected = items::<T>(skimmed, n).unwrap();
+    for end in [true, false] {
+        let mut rd_o = rd;
+        let opened = T::open(&mut rd_o, RootCtx::new(n), Level::Outermost, end).unwrap();
+        if end {
+            assert_eq!(rd_o.pos(), rd_s.pos(), "where the group ends");
+        }
+        assert_eq!(items::<T>(opened, n).unwrap(), expected, "end: {end}");
+    }
+    for byte in 0..bytes.len() {
+        for bit in 0..8 {
+            let mut flipped = bytes.to_vec();
+            flipped[byte] ^= 1 << bit;
+            for b in [&flipped[..], &bytes[..byte]] {
+                let mut rd = BufReader::new(b);
+                let Ok(n) = rd.read_unib32() else { continue };
+                let n = (n as usize).min(64);
+                for end in [true, false] {
+                    let mut rd_o = rd;
+                    if let Ok(r) = T::open(&mut rd_o, RootCtx::new(n), Level::Outermost, end) {
+                        let _ = items::<T>(r, n);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn open_agrees_with_skim_for_derived_and_built_in_types() {
+    let iv: Vec<IvSample> = (0..12u16)
+        .map(|k| IvSample {
+            v: Volt {
+                prefix: Prefix::Milli,
+                value: if k % 4 == 0 {
+                    NumericValue::I32(-(k as i32))
+                } else {
+                    NumericValue::U16(3300 + k)
+                },
+            },
+            i: Ampere {
+                prefix: Prefix::Micro,
+                value: NumericValue::U8(k as u8),
+            },
+        })
+        .collect();
+    open_agrees_with_skim::<IvSample>(&Series::new(&iv).to_ww_bytes_owned().unwrap());
+    let times: Vec<u32> = (0..40).map(|k| 1000 + 7 * k).collect();
+    open_agrees_with_skim::<u32>(&Series::new(&times).to_ww_bytes_owned().unwrap());
+
+    type Parts = (Option<f32>, bool, [i16; 2], Option<u8>);
+    let parts: Vec<Parts> = (0..10u8)
+        .map(|k| {
+            (
+                (k % 3 != 0).then_some(k as f32),
+                k % 2 == 0,
+                [k as i16, -(k as i16)],
+                (k > 4).then_some(k),
+            )
+        })
+        .collect();
+    open_agrees_with_skim::<Parts>(&Series::new(&parts).to_ww_bytes_owned().unwrap());
+
+    let outer: Vec<OuterOwned> = (0..8u16)
+        .map(|k| OuterOwned {
+            event: if k % 3 == 0 {
+                EventOwned::Idle
+            } else {
+                EventOwned::Reading(Prefix::Milli, k as i32, k % 2 == 0)
+            },
+            inner: InnerOwned {
+                id: k,
+                name: "a".into(),
+            },
+            maybe: (k % 2 == 0).then(|| InnerOwned {
+                id: k,
+                name: "b".into(),
+            }),
+            t: k as f32,
+        })
+        .collect();
+    open_agrees_with_skim::<OuterOwned>(&SeriesOwned(outer).to_ww_bytes_owned().unwrap());
 }
 
 /// A decoded `Series` keeps only where its columns start, not a cursor per column: its size doesn't depend on `T`.

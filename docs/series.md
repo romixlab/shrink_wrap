@@ -76,8 +76,9 @@ rules.
 ## Reading and evolving
 
 Reading checks every column in one pass without allocating. The result keeps only the item count and where the
-columns start, so a message with a `Series` stays small on a microcontroller's stack. `iter()` then decodes one item
-at a time.
+columns start, so a message with a `Series` stays small on a microcontroller's stack. `iter()` then finds the
+columns again without checking them a second time, and decodes one item at a time. Only a column before another is
+walked to find where the next starts, so a `Series` of one column decodes in two passes, the check and the items.
 
 Malformed data is always an error, never a panic. The count is capped at 65,535 items. A column can take no bits per item, so the
 count can't be checked against the bytes left.

@@ -856,14 +856,12 @@ impl<'i> BufWriter<'i> {
 
     /// Write u64 in Little Endian and alignment of 1 byte.
     pub fn write_u64(&mut self, val: u64) -> Result<(), Error> {
-        self.write_raw_slice(&val.to_le_bytes())?;
-        Ok(())
+        self.write_array(val.to_le_bytes())
     }
 
     /// Write u128 in Little Endian and alignment of 1 byte.
     pub fn write_u128(&mut self, val: u128) -> Result<(), Error> {
-        self.write_raw_slice(&val.to_le_bytes())?;
-        Ok(())
+        self.write_array(val.to_le_bytes())
     }
 
     /// Write i8 and alignment of 1 byte.
@@ -885,14 +883,12 @@ impl<'i> BufWriter<'i> {
 
     /// Write i64 in Little Endian and alignment of 1 byte.
     pub fn write_i64(&mut self, val: i64) -> Result<(), Error> {
-        self.write_raw_slice(&val.to_le_bytes())?;
-        Ok(())
+        self.write_array(val.to_le_bytes())
     }
 
     /// Write i128 in Little Endian and alignment of 1 byte.
     pub fn write_i128(&mut self, val: i128) -> Result<(), Error> {
-        self.write_raw_slice(&val.to_le_bytes())?;
-        Ok(())
+        self.write_array(val.to_le_bytes())
     }
 
     /// Write f32 in Little Endian and alignment of 1 byte.
@@ -903,7 +899,23 @@ impl<'i> BufWriter<'i> {
 
     /// Write f64 in Little Endian and alignment of 1 byte.
     pub fn write_f64(&mut self, val: f64) -> Result<(), Error> {
-        self.write_raw_slice(&val.to_bits().to_le_bytes())?;
+        self.write_array(val.to_bits().to_le_bytes())
+    }
+
+    /// Write a fixed number of bytes as is, for the wide numbers. A store of known width, where [Self::write_raw_slice]
+    /// goes through `copy_from_slice`: once a firmware has enough call sites of it, LLVM stops inlining it at
+    /// `opt-level = "z"` and an 8-byte write becomes a `memcpy` call (SW-83's slots tipped it: +52 instructions per
+    /// `u64` on a Cortex-M3).
+    fn write_array<const N: usize>(&mut self, val: [u8; N]) -> Result<(), Error> {
+        self.align_byte();
+        let Some(dst) = self.buf[..self.len_bytes]
+            .get_mut(self.byte_idx..)
+            .and_then(<[u8]>::first_chunk_mut)
+        else {
+            return Err(Error::OutOfBoundsWriteRawSlice);
+        };
+        *dst = val;
+        self.byte_idx += N;
         Ok(())
     }
 
@@ -1521,6 +1533,25 @@ mod tests {
             buf,
             hex!("88 5CFE 0000F0FF 7B00000000000080 00010000000000000000000000000080")
         );
+    }
+
+    /// A wide number that doesn't fit before the lengths at the back is refused and writes nothing.
+    #[test]
+    fn wide_write_out_of_bounds() {
+        let mut buf = [0xAAu8; 10];
+        let mut wr = BufWriter::new(&mut buf);
+        wr.write_u8(1).unwrap();
+        wr.write_rev_len(3).unwrap();
+        assert!(matches!(
+            wr.write_u64(u64::MAX),
+            Err(Error::OutOfBoundsWriteRawSlice)
+        ));
+        assert!(matches!(
+            wr.write_f64(1.0),
+            Err(Error::OutOfBoundsWriteRawSlice)
+        ));
+        wr.write_u32(0x0403_0201).unwrap();
+        assert_eq!(wr.pos(), (5, 7));
     }
 
     #[test]

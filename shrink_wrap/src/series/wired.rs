@@ -85,6 +85,15 @@ macro_rules! wired {
                     <$wire as SeriesColumns<'i>>::skim(rd, ctx, level)
                 }
 
+                fn open<C: SeriesCtx>(
+                    rd: &mut BufReader<'i>,
+                    ctx: C,
+                    level: Level,
+                    end: bool,
+                ) -> Result<Self::Reader, Error> {
+                    <$wire as SeriesColumns<'i>>::open(rd, ctx, level, end)
+                }
+
                 fn next(reader: &mut Self::Reader, restart: bool) -> Result<Self, Error> {
                     let wire = <$wire as SeriesColumns<'i>>::next(reader, restart)?;
                     Ok(Wired::new(<$wire as WireAs<T>>::into_plain(wire)?))
@@ -237,6 +246,15 @@ where
         OpaqueReader::skim(rd, &ctx, |bytes| {
             W::from_ww_bytes(bytes)?.into_plain().map(|_| ())
         })
+    }
+
+    fn open<C: SeriesCtx>(
+        rd: &mut BufReader<'i>,
+        ctx: C,
+        _level: Level,
+        end: bool,
+    ) -> Result<Self::Reader, Error> {
+        OpaqueReader::open(rd, &ctx, end)
     }
 
     fn next(reader: &mut Self::Reader, _restart: bool) -> Result<Self, Error> {

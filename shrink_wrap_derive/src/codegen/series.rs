@@ -904,6 +904,36 @@ impl SeriesSeed<'_> {
         }
     }
 
+    /// Opens field `j` like [skim_field](Self::skim_field) without checking it again (`open`), `end` whether
+    /// anything after it is read.
+    fn open_field(
+        &self,
+        f: &SeriesField,
+        j: usize,
+        ctx: TokenStream,
+        end: TokenStream,
+    ) -> TokenStream {
+        let ty = &f.ty;
+        let sibling_ctx = self.sc(quote! { SiblingCtx });
+        if f.opaque {
+            let opaque = self.sc(quote! { OpaqueField });
+            return quote! { #opaque::<#ty>::open(rd, &#sibling_ctx::new(#ctx, __runs), #end)? };
+        }
+        let trait_ = self.sc(quote! { SeriesColumns });
+        let level = self.sc(quote! { Level });
+        let record = maybe_quote(f.tagged, || {
+            quote! { __runs[#j] = <#ty as #trait_<'i>>::tag_run(&__r); }
+        });
+        quote! {
+            {
+                let __ctx = #sibling_ctx::new(#ctx, __runs);
+                let __r = <#ty as #trait_<'i>>::open(rd, __ctx, #level::Nested, #end)?;
+                #record
+                __r
+            }
+        }
+    }
+
     /// Validates field `j` like [skim_field](Self::skim_field) but keeps no reader (`validate_group`), `ctx` the
     /// parent's context, `__runs` the tag runs of the fields before it.
     fn validate_field(&self, f: &SeriesField, j: usize, ctx: TokenStream) -> TokenStream {
@@ -1028,6 +1058,16 @@ impl SeriesSeed<'_> {
                     level: #level,
                 ) -> Result<Self::Reader, #error> {
                     <#ty as #trait_<'i>>::skim(rd, ctx, level)
+                }
+
+                #[inline]
+                fn open<__C: #ctx_trait>(
+                    rd: &mut #buf_reader<'i>,
+                    ctx: __C,
+                    level: #level,
+                    end: bool,
+                ) -> Result<Self::Reader, #error> {
+                    <#ty as #trait_<'i>>::open(rd, ctx, level, end)
                 }
 
                 #[inline]
@@ -1205,6 +1245,23 @@ impl SeriesSeed<'_> {
                 if __head.has_field(rd, #j) { Some(#skim) } else { #missing },
             }
         });
+        let opens = fields.iter().enumerate().map(|(j, f)| {
+            // the columns of the fields after it start where it ends; the last one's end is the group's, known
+            // from the head of a nested evolvable struct
+            let end = if j + 1 < n {
+                quote! { true }
+            } else {
+                quote! { end && !__head.knows_end() }
+            };
+            let open = self.open_field(f, j, quote! { ctx.clone() }, end);
+            let missing = match f.default {
+                Some(_) => quote! { None },
+                None => quote! { return Err(#error::MalformedSeries) },
+            };
+            quote! {
+                if __head.has_field(rd, #j) { Some(#open) } else { #missing },
+            }
+        });
         let validates = fields.iter().enumerate().map(|(j, f)| {
             let validate = self.validate_field(f, j, quote! { ctx.clone() });
             let missing = maybe_quote(f.default.is_none(), || {
@@ -1303,6 +1360,22 @@ impl SeriesSeed<'_> {
                     let mut __runs: [Option<#tag_run<'i>>; #n] = [None; #n];
                     let __readers = (#(#skims)*);
                     __head.finish(rd, #n)?;
+                    Ok((#sibling_tags::new(), __readers))
+                }
+
+                #[allow(unused_assignments, unused_mut)]
+                fn open<__C: #ctx_trait>(
+                    rd: &mut #buf_reader<'i>,
+                    ctx: __C,
+                    level: #level,
+                    end: bool,
+                ) -> Result<Self::Reader, #error> {
+                    let __head = #skim_struct_head(rd, &ctx, level, #evolvable)?;
+                    let mut __runs: [Option<#tag_run<'i>>; #n] = [None; #n];
+                    let __readers = (#(#opens)*);
+                    if end {
+                        __head.finish(rd, #n)?;
+                    }
                     Ok((#sibling_tags::new(), __readers))
                 }
 
@@ -1432,11 +1505,12 @@ impl SeriesSeed<'_> {
         let mut writes = vec![];
         let mut skims = vec![];
         let mut validates = vec![];
+        let mut opens = vec![];
         let mut reader_fields = vec![];
         let mut reader_inits = vec![];
         let mut reader_clones = vec![];
         let mut data_arms = vec![];
-        for (v, fields) in &data {
+        for (i, (v, fields)) in data.iter().enumerate() {
             let d = discriminant(v);
             let on = v.cfg_attrs();
             let k = fields.len();
@@ -1490,6 +1564,25 @@ impl SeriesSeed<'_> {
                     let __vctx = #variant_ctx::new(ctx.clone(), __tags.tag_run(), #d);
                     let mut __runs: [Option<#tag_run<'i>>; #k] = [None; #k];
                     let __rs = (#(#field_skims,)*);
+                    (#sibling_tags::new(), __rs)
+                };
+            });
+            // only the last column of the last variant with data ends the group
+            let field_opens = fields.iter().enumerate().map(|(j, f)| {
+                let end = if j + 1 < k || i + 1 < data.len() {
+                    quote! { true }
+                } else {
+                    quote! { end }
+                };
+                self.open_field(f, j, quote! { __vctx.clone() }, end)
+            });
+            opens.push(quote! {
+                #on
+                #[allow(unused_assignments, unused_mut)]
+                let #vfield = {
+                    let __vctx = #variant_ctx::new(ctx.clone(), __tags.tag_run(), #d);
+                    let mut __runs: [Option<#tag_run<'i>>; #k] = [None; #k];
+                    let __rs = (#(#field_opens,)*);
                     (#sibling_tags::new(), __rs)
                 };
             });
@@ -1590,6 +1683,12 @@ impl SeriesSeed<'_> {
         let where_clause = self.generics.where_clause(&[]);
         let reader_generics = self.generics.ty(true);
         let type_params: Vec<_> = self.generics.type_params().map(|p| &p.ident).collect();
+        // the variants' columns start after the tag run
+        let tags_end = if data.is_empty() {
+            quote! { end }
+        } else {
+            quote! { true }
+        };
         let (reader_def, reader_ty, tags_of, finish_skim) = if data.is_empty() {
             (
                 quote! {},
@@ -1684,6 +1783,17 @@ impl SeriesSeed<'_> {
                         _ => Err(#error::EnumFutureVersionOrMalformedData),
                     })?;
                     #(#skims)*
+                    #finish_skim
+                }
+
+                fn open<__C: #ctx_trait>(
+                    rd: &mut #buf_reader<'i>,
+                    ctx: __C,
+                    _level: #level,
+                    end: bool,
+                ) -> Result<Self::Reader, #error> {
+                    let __tags = #enum_tags::open(rd, &ctx, #tags_end)?;
+                    #(#opens)*
                     #finish_skim
                 }
 

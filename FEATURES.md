@@ -287,10 +287,15 @@ for humans and AI agents alike.
   columns start (`columns: BufReader`), not a cursor per column: its size no longer depends on `T` (a
   `Series<ww_si::Second>` was 704 bytes on thumbv7m, one cursor per `NumericValue` variant). Deserializing validates
   the group with `SeriesColumns::validate_group`, which structs, enums, tuples, arrays and `Option` (derived and
-  built in) implement part by part, so no cursors of two parts are on the stack together; `iter` skims again for the
-  cursors. Same bytes. In WireWeaver's `qemu-mount-prefix` (Cortex-M3) decoding an observe `Event` without sample
-  times went from 6.6 KB of stack and 5130 instructions to 520 bytes and 738 at `opt-level = "z"`
-  (`docs/series.md`; tests `validate_group_agrees_with_skim`, `decoded_series_size_is_independent_of_t` in
+  built in) implement part by part, so no cursors of two parts are on the stack together. `iter` finds the cursors
+  with `SeriesColumns::open`: no value is checked again and the group's last column is not walked (a column before
+  another still is, to find where the next starts). Same bytes. In WireWeaver's `qemu-mount-prefix` (Cortex-M3)
+  decoding an observe `Event` without sample times went from 6.6 KB of stack and 5130 instructions to 520 bytes and
+  738 at `opt-level = "z"`. Decoding and iterating a `Series<u32>` of 32 timestamps (WireWeaver's units budget,
+  Cortex-M3 under QEMU) takes 464.2 instructions per item at `fw-z` and 329.2 at `fw-3`, against 450.9 and 323.9
+  when the cursors were kept: the column header is read twice per `Series`; a skim in `iter` instead of `open` cost
+  660.8 and 477.6 (`docs/series.md`; tests `validate_group_agrees_with_skim`,
+  `open_agrees_with_skim_for_derived_and_built_in_types`, `decoded_series_size_is_independent_of_t` in
   `shrink_wrap/tests/series_derive.rs`).
 - ✅ **SW-19 Bounded lists and strings `MaxLen<T, N>`**: a `RefVec`, `Vec`, `&str` or `String` with at most `N`
   elements, same bytes as `T` (a bound can be added, raised or removed without a new wire form), checked on

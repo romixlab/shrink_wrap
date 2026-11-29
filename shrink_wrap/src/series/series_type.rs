@@ -22,8 +22,9 @@ pub const SERIES_MAX_ITEMS: usize = u16::MAX as usize;
 /// `ElementSize::Unsized`: as a field its byte length goes into the parent's length FIFO; nothing inside uses the
 /// FIFO. Serializing walks the items once per column and allocates nothing. Deserializing reads `n` and validates
 /// every column in one pass ([SeriesColumns::skim]), then keeps only where the columns start: a decoded `Series` is
-/// a few words whatever `T` is, so a message holding one stays small on an MCU's stack. [iter](Self::iter) skims
-/// again for a cursor per column and decodes the items one by one, all columns in parallel, zero-copy for `&str` /
+/// a few words whatever `T` is, so a message holding one stays small on an MCU's stack. [iter](Self::iter) opens
+/// the columns again ([SeriesColumns::open]: not checked twice, the last column not walked) and decodes the items
+/// one by one, all columns in parallel, zero-copy for `&str` /
 /// `&[u8]` leaves. Malformed data is an `Error`, never a panic, and the work is bounded by `n` times the columns.
 ///
 /// `P` is how the codecs of the columns are picked: [CodecPolicy] at run time, or a [SeriesPolicy] type fixed at
@@ -35,7 +36,7 @@ pub enum Series<'i, T: SeriesColumns<'i>, P: SeriesPolicy = CodecPolicy> {
     /// Decoded from a buffer: the item count and where the columns start.
     Buf {
         n: usize,
-        /// At the first column, right after `n`: [iter](Series::iter) skims the columns from here for their cursors.
+        /// At the first column, right after `n`: [iter](Series::iter) opens the columns from here for their cursors.
         columns: BufReader<'i>,
         /// The `Series`' own bytes when it started at a byte (always, when read as a field), to serialize again.
         raw: Option<&'i [u8]>,
@@ -345,8 +346,9 @@ fn read_count(rd: &mut BufReader<'_>) -> Result<usize, Error> {
     Ok(n)
 }
 
-/// The column cursors of `n` items whose columns start at `columns`: `None` for none, or for columns that don't
-/// skim (only a `Buf` built by hand; deserializing validated them).
+/// The column cursors of `n` items whose columns start at `columns`, opened without checking them again
+/// ([SeriesColumns::open]; deserializing validated them): `None` for none, or for columns that don't open (only a
+/// `Buf` built by hand).
 fn open_columns<'i, T: SeriesColumns<'i>>(
     mut columns: BufReader<'i>,
     n: usize,
@@ -354,7 +356,7 @@ fn open_columns<'i, T: SeriesColumns<'i>>(
     if n == 0 {
         return None;
     }
-    T::skim(&mut columns, RootCtx::new(n), Level::Outermost).ok()
+    T::open(&mut columns, RootCtx::new(n), Level::Outermost, false).ok()
 }
 
 impl<'i, T: SeriesColumns<'i>, P: SeriesPolicy> DeserializeShrinkWrap<'i> for Series<'i, T, P> {

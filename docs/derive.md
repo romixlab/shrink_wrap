@@ -143,7 +143,7 @@ The sizes of the parameters are part of the size of the type. A `Buf<3>` is `siz
 
 The derive adds the serialization traits as bounds on each implementation, and keeps your own bounds and where clause
 as written. The [reference](derive_reference.md#generics) has the details. An API uses such a type with its arguments
-filled in, see [generic types in an API](../types.md#generic-types-in-an-api).
+filled in, see [generic types in an API](../advanced/generic_types.md#generic-types-in-an-api).
 
 ## Directives at a glance
 

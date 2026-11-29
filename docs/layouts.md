@@ -154,7 +154,7 @@ and writers, a hand-written one 4408 and the derived `shrink_wrap` one 6652 ([co
 ## `sparse`: a struct of optional fields
 
 `sparse` (DER-13) encodes a struct whose fields are all `Option<T>` as an
-[`OptionAnyVec`](special_types.md#optionanyvec-sparse-slots-of-any-types): a presence header, then only the present
+[`OptionAnyVec`](sparse_slots.md): a presence header, then only the present
 values. Each field is one slot, in declaration order; `#[slot = N]` places a field at slot `N` instead (slots
 increase, gaps are allowed).
 

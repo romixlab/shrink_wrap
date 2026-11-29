@@ -1,0 +1,85 @@
+<svg class="ww-svg" viewBox="0 0 934 104" width="934" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>A list of three 12-bit samples written in place</title>
+  <desc>Seven bytes: the number 7, the samples 023, 123 and 223 packed bit after bit, the flag, padding, and the count of the list, 3, in the last nibble.</desc>
+  <text x="4" y="45" class="strong">message</text>
+  <text x="186" y="22" text-anchor="middle" class="mono">07</text>
+  <text x="298" y="22" text-anchor="middle" class="mono">02</text>
+  <text x="410" y="22" text-anchor="middle" class="mono">31</text>
+  <text x="522" y="22" text-anchor="middle" class="mono">23</text>
+  <text x="634" y="22" text-anchor="middle" class="mono">22</text>
+  <text x="746" y="22" text-anchor="middle" class="mono">38</text>
+  <text x="858" y="22" text-anchor="middle" class="mono">03</text>
+  <rect x="130" y="30" width="112" height="24" class="tint-blue"/>
+  <text x="186" y="70" text-anchor="middle" class="small">7</text>
+  <rect x="242" y="30" width="168" height="24" class="tint-green"/>
+  <text x="326" y="86" text-anchor="middle" class="small">sample 0</text>
+  <rect x="410" y="30" width="168" height="24" class="tint-blue"/>
+  <text x="494" y="70" text-anchor="middle" class="small">sample 1</text>
+  <rect x="578" y="30" width="168" height="24" class="tint-green"/>
+  <text x="662" y="86" text-anchor="middle" class="small">sample 2</text>
+  <rect x="746" y="30" width="14" height="24" class="tint-blue"/>
+  <text x="753" y="70" text-anchor="middle" class="small">flag</text>
+  <rect x="760" y="30" width="42" height="24" class="faint"/>
+  <text x="781" y="86" text-anchor="middle" class="small">padding</text>
+  <rect x="802" y="30" width="56" height="24" class="faint"/>
+  <text x="830" y="70" text-anchor="middle" class="small">padding</text>
+  <rect x="858" y="30" width="56" height="24" class="tint-amber"/>
+  <text x="886" y="86" text-anchor="middle" class="small">count</text>
+  <path d="M130 26 V54" class="line"/>
+  <path d="M144 48 V54" class="thin"/>
+  <path d="M158 48 V54" class="thin"/>
+  <path d="M172 48 V54" class="thin"/>
+  <path d="M186 48 V54" class="thin"/>
+  <path d="M200 48 V54" class="thin"/>
+  <path d="M214 48 V54" class="thin"/>
+  <path d="M228 48 V54" class="thin"/>
+  <path d="M242 26 V54" class="line"/>
+  <path d="M256 48 V54" class="thin"/>
+  <path d="M270 48 V54" class="thin"/>
+  <path d="M284 48 V54" class="thin"/>
+  <path d="M298 48 V54" class="thin"/>
+  <path d="M312 48 V54" class="thin"/>
+  <path d="M326 48 V54" class="thin"/>
+  <path d="M340 48 V54" class="thin"/>
+  <path d="M354 26 V54" class="line"/>
+  <path d="M368 48 V54" class="thin"/>
+  <path d="M382 48 V54" class="thin"/>
+  <path d="M396 48 V54" class="thin"/>
+  <path d="M410 48 V54" class="thin"/>
+  <path d="M424 48 V54" class="thin"/>
+  <path d="M438 48 V54" class="thin"/>
+  <path d="M452 48 V54" class="thin"/>
+  <path d="M466 26 V54" class="line"/>
+  <path d="M480 48 V54" class="thin"/>
+  <path d="M494 48 V54" class="thin"/>
+  <path d="M508 48 V54" class="thin"/>
+  <path d="M522 48 V54" class="thin"/>
+  <path d="M536 48 V54" class="thin"/>
+  <path d="M550 48 V54" class="thin"/>
+  <path d="M564 48 V54" class="thin"/>
+  <path d="M578 26 V54" class="line"/>
+  <path d="M592 48 V54" class="thin"/>
+  <path d="M606 48 V54" class="thin"/>
+  <path d="M620 48 V54" class="thin"/>
+  <path d="M634 48 V54" class="thin"/>
+  <path d="M648 48 V54" class="thin"/>
+  <path d="M662 48 V54" class="thin"/>
+  <path d="M676 48 V54" class="thin"/>
+  <path d="M690 26 V54" class="line"/>
+  <path d="M704 48 V54" class="thin"/>
+  <path d="M718 48 V54" class="thin"/>
+  <path d="M732 48 V54" class="thin"/>
+  <path d="M746 48 V54" class="thin"/>
+  <path d="M760 48 V54" class="thin"/>
+  <path d="M774 48 V54" class="thin"/>
+  <path d="M788 48 V54" class="thin"/>
+  <path d="M802 26 V54" class="line"/>
+  <path d="M816 48 V54" class="thin"/>
+  <path d="M830 48 V54" class="thin"/>
+  <path d="M844 48 V54" class="thin"/>
+  <path d="M858 48 V54" class="thin"/>
+  <path d="M872 48 V54" class="thin"/>
+  <path d="M886 48 V54" class="thin"/>
+  <path d="M900 48 V54" class="thin"/>
+  <path d="M914 26 V54" class="line"/>
+</svg>

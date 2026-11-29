@@ -56,7 +56,7 @@ for humans and AI agents alike.
   index list), self-delimiting so that readers with fewer or more slots than the writer read it (slots are only
   appended); a malformed header is an error. Writer takes the present set up front (`SetBits` over a bitset, any
   increasing iterator), `OptionAnyVecWriter` / in-place `OptionAnyVecBuilder`. For a trait level's properties in one
-  update (API-38). See `docs/special_types.md#optionanyvec-sparse-slots-of-any-types`, `docs/showcase.md`.
+  update (API-38). See `docs/sparse_slots.md`, `docs/showcase.md`.
 - ✅ **SW-68 Word-wide bit writer and reader**, the same bytes: `BitWriter` with a 32-bit accumulator flushed a word
   at a time, `BitSink::put_block` for packed blocks, `write_un*` / `write_bool` / `UNib32` and the reader's
   `read_un*` / `UNib32` through one 4-byte window and one bounds check per call. The FOC observe poll on an STM32H725
@@ -91,7 +91,7 @@ for humans and AI agents alike.
   whole buffer, a struct field or an element of another list. A failed push undoes its element, `with_max_len` for
   `MaxLen<RefVec<..>, N>`, `RefVecBuilderOwned` for `BufWriterOwned`. A byte list also has `extend_from_slice` and
   `write_bytes_with` (a byte blob written by other means), which replace `RefVecU8Builder`.
-  See `docs/special_types.md#refvecbuilder-lists-written-in-place`,
+  See `docs/in_place_lists.md`,
   `shrink_wrap/tests/ref_vec_builder.rs`.
 - ✅ **SW-59 Tuple and unit structs in the derive**: `struct Celsius(f32);`, `struct Pair<'i>(u8, &'i str);`,
   `struct Marker;` in every layout and size assumption, same bytes as the struct with the fields named; positional
@@ -116,7 +116,7 @@ for humans and AI agents alike.
   array, same bytes on the wire as `&str`/`String` and `Vec<T>`, for an owned no-alloc field (a `value_on_changed`
   field of a string/list property in a `no_alloc` server, a settings value); `Error::MaxLenExceeded` rather than a
   cut value, for serializing, deserializing, `push_str`/`push` and `TryFrom<&str>` alike.
-  `docs/special_types.md#arraystring-arrayvec-owned-values-without-an-allocator`.
+  `docs/array_types.md`.
 - ✅ **SW-11 Alloc writer** `BufWriterOwned`, `SerializeShrinkWrap` for `&[u8]`, `String` as UFS.
 - ✅ **SW-12 In-place builders** used by the server codegen (event and error builders), and the manual
   patch-the-discriminant-later pattern (`docs/showcase.md`).
@@ -346,7 +346,7 @@ for humans and AI agents alike.
   of the value once it is serialized (a `UVlq32` right-justified in `N` bytes, 1 to 5), in any position, nested types
   each with their own. Readers bound the value by it (a longer buffer stops at the right byte, a truncated one
   errors, newer trailing fields are skipped) or skip it without parsing. Fields before it must be `Sized` or
-  `SelfDescribing`, checked at compile time. `docs/special_types.md`, showcase.
+  `SelfDescribing`, checked at compile time. `docs/tail_size.md`, showcase.
 - ✅ **SW-60 `Series<T>`: columnar compressed sequences of any derive type** — a list of `T` (structs, enums with
   data, `Option`, nested) written column by column, one column per leaf field: numbers as a numeric column whose
   predictor (raw, delta, delta of delta) and coder (SW-31 prefix code, bit-packed blocks of 8, constant, plain) the

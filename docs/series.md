@@ -9,7 +9,7 @@ field, each compressed on its own. For samples that change slowly (sensor readin
 3 to 8 times smaller than a plain `Vec<T>`, without giving up evolution, zero-copy reading, or `no_std`/no-alloc.
 
 A `Series` is a type you reach for explicitly today, in a property, method argument/return or stream item, the same
-way you'd use `Vec<T>`; a `Series` of plain numbers is the [compressed number sequence](special_types.md#compressed-sequences-of-numbers-seriest).
+way you'd use `Vec<T>`; a `Series` of plain numbers is the [compressed number sequence](series.md).
 A stream or property can also opt into batching many samples into one `Series` automatically instead of sending one
 item at a time (API-41, see [Batching](../api/batching.md)); nothing below needs that.
 

@@ -3,4 +3,7 @@
 
 mod derive;
 mod figure;
+mod in_place_lists;
 mod size_assumptions;
+mod sparse_slots;
+mod special_types;

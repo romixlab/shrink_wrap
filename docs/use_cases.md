@@ -12,7 +12,7 @@ size-capped messages. Every size and byte sequence below is asserted by
 which holds the same types as the snippets (the shipped code names the same items, see each section).
 
 Read [ShrinkWrap](shrink_wrap.md) and [derive](derive.md) first, this page assumes `Unsized` types, the
-[FIFO of lengths](wire_format.md#the-fifo-of-lengths) and [`TailSize<N>`](special_types.md#tailsizen-the-size-of-the-rest-of-a-value) are familiar.
+[FIFO of lengths](wire_format.md#the-fifo-of-lengths) and [`TailSize<N>`](tail_size.md) are familiar.
 
 ## Ring files of a load history
 

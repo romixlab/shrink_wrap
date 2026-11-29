@@ -83,7 +83,7 @@ pub struct FullVersionOwned {
 
 along with `SerializeShrinkWrapOwned` / `DeserializeShrinkWrapOwned` impls that produce and consume the exact same
 bytes as the borrowed side. The borrowed type has a `MAX_SIZE` (worst-case serialized size, `Some` when every field
-is bounded, see [`MaxLen`](../types.md#worst-case-size-at-compile-time)); the owned one doesn't have it yet.
+is bounded, see [`MaxLen`](../advanced/bounded_values.md#worst-case-size-at-compile-time)); the owned one doesn't have it yet.
 
 ## Attributes on the generated types
 
@@ -612,7 +612,7 @@ pub enum Packet<T, const N: usize> where T: Copy + Default { Data([T; N]), Empty
   type.
 - In an API (API-43) a generic type is used with its arguments, `fn sum(window: Window<4>)`, and is in the API model
   once with its parameters; const parameters there are integers or `bool` (`usize` is `u64`), a `char` one is an
-  error naming the type. See [generic types in an API](../types.md#generic-types-in-an-api).
+  error naming the type. See [generic types in an API](../advanced/generic_types.md#generic-types-in-an-api).
 
 ## `crate_path(<path>)`
 
@@ -790,7 +790,7 @@ struct Settings<'i> {
 Both types read and write the same shrink_wrap bytes; the attributes change nothing on the wire
 (`shrink_wrap/tests/one_side_attrs.rs`).
 
-Special field types the macro handles itself: [`TailSize<N>`](special_types.md#tailsizen-the-size-of-the-rest-of-a-value)
+Special field types the macro handles itself: [`TailSize<N>`](tail_size.md)
 (filled in with the size of the rest of the value; only in types without a size assumption, the same on the borrowed
 and owned side) and `MaxLen<T, N>` (checked on serialize and deserialize, see
-[bounded lists and strings](../types.md#bounded-lists-and-strings-maxlent-n)).
+[bounded lists and strings](../advanced/bounded_values.md#bounded-lists-and-strings-maxlent-n)).

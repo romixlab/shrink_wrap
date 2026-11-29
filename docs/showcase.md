@@ -191,7 +191,7 @@ it can't check that the struct itself is serialized first and is not, for exampl
 ## Bounding a value from the inside with `TailSize`
 
 A value read from a buffer longer than itself - a header at the start of a file, a record at a fixed offset - has
-no back for its FIFO of lengths to live at. `TailSize<N>` (see [the wire format page](special_types.md#tailsizen-the-size-of-the-rest-of-a-value))
+no back for its FIFO of lengths to live at. `TailSize<N>` (see [the wire format page](tail_size.md))
 is a field the writer fills in with the number of bytes from the end of the field to the end of the value, as a
 `UVlq32` right-justified in `N` bytes, and the reader bounds the rest of the value with:
 
@@ -489,7 +489,7 @@ builder is purely a streaming-friendly way to produce the exact same bytes.
 
 ## Compressed sequences of numbers: `Series`
 
-A [`Series<T>`](special_types.md#compressed-sequences-of-numbers-seriest) of plain numbers is one column: the item
+A [`Series<T>`](series.md) of plain numbers is one column: the item
 count, a 4-bit header naming the column's codec, the values bit by bit against the previous one, padding to the
 byte. Five `u8` readings, as a `Vec<u8>` and as a `Series<u8>`:
 
@@ -594,7 +594,7 @@ across a boundary the reader can't make sense of.
 
 A trait level with 32 `f32` properties, of which 3 changed since the last update: slots 3, 17 and 30 with `1.0`,
 `2.5` and `-3.0` (12 bytes of values whatever the encoding). The
-[`OptionAnyVec`](special_types.md#optionanyvec-sparse-slots-of-any-types) header in each mode, and the alternatives:
+[`OptionAnyVec`](sparse_slots.md) header in each mode, and the alternatives:
 
 | Encoding                                              | Bytes | Header / overhead                                       |
 |-------------------------------------------------------|------:|---------------------------------------------------------|

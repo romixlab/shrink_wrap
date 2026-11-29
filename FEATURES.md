@@ -70,21 +70,21 @@ for humans and AI agents alike.
   per enum and `Option` over the rows (a prefix change falls back to the walk). One FOC level batch (21 x
   `Series<T>` + clock, n = 32, `DeltaPacked`): 74.9 k instructions on a Cortex-M3 instead of 143.5 k, 100 k cycles on
   an STM32H725 instead of 312 k (60 k against 125 k at `opt-level = 3`). See
-  `docs/series.md#from-the-store-column-by-column`, `shrink_wrap/src/series/store_write_tests.rs`,
+  `docs/series_cost.md#from-the-store-column-by-column`, `shrink_wrap/src/series/store_write_tests.rs`,
   `examples_mcu/mcu_qemu` (`qemu-store-columns`).
 - ✅ **SW-63 Fast and small `Series` encoding on MCUs**, the same bytes: about 6x fewer instructions per item on
   a Cortex-M3/M4F (`Series<Timed<Ampere>>`, n = 32: 341 with a fixed codec, 969 with `SMALLEST`; 25 200 cycles per
   batch of 32 on an STM32H725), and codec policies fixed at compile time (`SeriesPolicy`, `FixedCodecs`,
   `DeltaPacked`, the `no_std` default of `ww_stream`'s batcher) that link only their own codecs: 15 KB of encoder
   flash on a Cortex-M3 instead of 91 KB (25 KB with a run-time `CodecPolicy`). See
-  `docs/series.md#cpu-and-flash-on-an-mcu`, `examples_mcu/mcu_qemu`, `examples_mcu/qemu_icount`.
+  `docs/series_cost.md`, `examples_mcu/mcu_qemu`, `examples_mcu/qemu_icount`.
 - ✅ **SW-62 `SeriesStore` and series size bounds**: room for `N` items of a `series` type as a struct of arrays
   (`empty_store`, `set`, `get`), derived for structs (field stores) and enums (discriminants and every data
   variant's fields), by hand for `ww_numeric::NumericValue` (a variant byte and one payload as wide as the widest
   variant enabled): `Timed<Ampere>` takes 12 bytes per item with number types up to 32 bits, against 24 as items.
   `SeriesColumns::MAX_ITEM_BITS` / `MAX_FIXED_BITS` and `Series::max_bytes(n)`: the worst case of a batch under any
   codec policy, `None` for strings and opaque fields. `series(no_store)` leaves the derived store out. Piece 1 of
-  API-41. See `docs/series.md#collecting-items-on-a-device-seriesstore`,
+  API-41. See `docs/series_store.md`,
   `shrink_wrap/src/series/store_tests.rs`, `ww_stdlib/ww_si/tests/store.rs`.
 - ✅ **SW-61 `RefVecBuilder<T>`: a list written in place**, element by element (`push`, `extend`, `push_with` for a
   nested builder or an element written by hand), `finish` writes the count; same bytes as `RefVec::Slice`, as the
@@ -332,12 +332,12 @@ for humans and AI agents alike.
   per column of 32), 4.5x at 3. The wire already has the runs and the restarts; the store writer would write the
   tag runs from the store's arrays and the numeric column in segments, restarting at each run boundary, the same
   bytes as the walk. Measured by `examples_mcu/mcu_qemu`'s `qemu-dyn-prefix-auto` and `stm32h725ig-dyn-prefix-cycles`
-  (`docs/series.md#a-prefix-per-item`); the round trip and conformance case are in
+  (`docs/series_cost.md#a-prefix-per-item`); the round trip and conformance case are in
   (`stdlib.si.timed.series.prefix_change`).
 - 💡 **SW-78 A cheaper one-tag check for store columns** — `SeriesStore::columnar` scans every row of a ww_si
   quantity's prefix and number-type arrays before a store column is written: 2 x ~200 instructions per column of
   32 on a Cortex-M3 at `opt-level = "z"`, about 60 % of what a `Quantity` column costs over a `Fixed` one from the
-  store (`docs/series.md#a-prefix-per-item`). Comparing the arrays a word at a time, or a flag the store
+  store (`docs/series_cost.md#a-prefix-per-item`). Comparing the arrays a word at a time, or a flag the store
   keeps as rows are set, would take most of it.
 - 📋 **SW-17 Const / magic type** · `v0.5` — a simple type with a generic parameter that serializes a constant value or
   byte string and checks it on deserialization, failing on a mismatch. For example the `magic` field in

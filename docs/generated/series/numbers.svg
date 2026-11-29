@@ -1,0 +1,76 @@
+<svg class="ww-svg" viewBox="0 0 822 104" width="822" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Five readings as a Series</title>
+  <desc>Six bytes: the count 5, the header 4 that names the codec, the first value 100, one bit for a repeat, 9 bits for each of the steps +1 and -2, 10 bits for the step +101, and padding.</desc>
+  <text x="4" y="45" class="strong">Series&lt;u8&gt;</text>
+  <text x="186" y="22" text-anchor="middle" class="mono">54</text>
+  <text x="298" y="22" text-anchor="middle" class="mono">64</text>
+  <text x="410" y="22" text-anchor="middle" class="mono">40</text>
+  <text x="522" y="22" text-anchor="middle" class="mono">A0</text>
+  <text x="634" y="22" text-anchor="middle" class="mono">7E</text>
+  <text x="746" y="22" text-anchor="middle" class="mono">50</text>
+  <rect x="130" y="30" width="56" height="24" class="tint-amber"/>
+  <text x="158" y="70" text-anchor="middle" class="small">count</text>
+  <rect x="186" y="30" width="56" height="24" class="tint-amber"/>
+  <text x="214" y="86" text-anchor="middle" class="small">codec</text>
+  <rect x="242" y="30" width="112" height="24" class="tint-blue"/>
+  <text x="298" y="70" text-anchor="middle" class="small">100</text>
+  <rect x="354" y="30" width="14" height="24" class="tint-green"/>
+  <text x="361" y="86" text-anchor="middle" class="small">+0</text>
+  <rect x="368" y="30" width="126" height="24" class="tint-blue"/>
+  <text x="431" y="70" text-anchor="middle" class="small">+1</text>
+  <rect x="494" y="30" width="126" height="24" class="tint-green"/>
+  <text x="557" y="86" text-anchor="middle" class="small">-2</text>
+  <rect x="620" y="30" width="140" height="24" class="tint-blue"/>
+  <text x="690" y="70" text-anchor="middle" class="small">+101</text>
+  <rect x="760" y="30" width="42" height="24" class="faint"/>
+  <text x="781" y="86" text-anchor="middle" class="small">padding</text>
+  <path d="M130 26 V54" class="line"/>
+  <path d="M144 48 V54" class="thin"/>
+  <path d="M158 48 V54" class="thin"/>
+  <path d="M172 48 V54" class="thin"/>
+  <path d="M186 48 V54" class="thin"/>
+  <path d="M200 48 V54" class="thin"/>
+  <path d="M214 48 V54" class="thin"/>
+  <path d="M228 48 V54" class="thin"/>
+  <path d="M242 26 V54" class="line"/>
+  <path d="M256 48 V54" class="thin"/>
+  <path d="M270 48 V54" class="thin"/>
+  <path d="M284 48 V54" class="thin"/>
+  <path d="M298 48 V54" class="thin"/>
+  <path d="M312 48 V54" class="thin"/>
+  <path d="M326 48 V54" class="thin"/>
+  <path d="M340 48 V54" class="thin"/>
+  <path d="M354 26 V54" class="line"/>
+  <path d="M368 48 V54" class="thin"/>
+  <path d="M382 48 V54" class="thin"/>
+  <path d="M396 48 V54" class="thin"/>
+  <path d="M410 48 V54" class="thin"/>
+  <path d="M424 48 V54" class="thin"/>
+  <path d="M438 48 V54" class="thin"/>
+  <path d="M452 48 V54" class="thin"/>
+  <path d="M466 26 V54" class="line"/>
+  <path d="M480 48 V54" class="thin"/>
+  <path d="M494 48 V54" class="thin"/>
+  <path d="M508 48 V54" class="thin"/>
+  <path d="M522 48 V54" class="thin"/>
+  <path d="M536 48 V54" class="thin"/>
+  <path d="M550 48 V54" class="thin"/>
+  <path d="M564 48 V54" class="thin"/>
+  <path d="M578 26 V54" class="line"/>
+  <path d="M592 48 V54" class="thin"/>
+  <path d="M606 48 V54" class="thin"/>
+  <path d="M620 48 V54" class="thin"/>
+  <path d="M634 48 V54" class="thin"/>
+  <path d="M648 48 V54" class="thin"/>
+  <path d="M662 48 V54" class="thin"/>
+  <path d="M676 48 V54" class="thin"/>
+  <path d="M690 26 V54" class="line"/>
+  <path d="M704 48 V54" class="thin"/>
+  <path d="M718 48 V54" class="thin"/>
+  <path d="M732 48 V54" class="thin"/>
+  <path d="M746 48 V54" class="thin"/>
+  <path d="M760 48 V54" class="thin"/>
+  <path d="M774 48 V54" class="thin"/>
+  <path d="M788 48 V54" class="thin"/>
+  <path d="M802 26 V54" class="line"/>
+</svg>

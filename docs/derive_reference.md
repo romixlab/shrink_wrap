@@ -451,11 +451,11 @@ on a named field writes it as an opaque run of its own bytes instead, so that an
 needs `PartialEq`: a value is written again where it changed).
 
 `series` also implements `shrink_wrap::series::SeriesStore` (SW-62), room for `N` items as an array per leaf field
-([series.md](series.md#collecting-items-on-a-device-seriesstore)), and the size bounds `MAX_ITEM_BITS` /
-`MAX_FIXED_BITS` ([series.md](series.md#size-bounds)). `series(no_store)` leaves the store out, for a type with a
+([series_store.md](series_store.md)), and the size bounds `MAX_ITEM_BITS` /
+`MAX_FIXED_BITS` ([series.md](series_sizes.md#the-most-a-batch-can-take)). `series(no_store)` leaves the store out, for a type with a
 store written by hand or with a field whose type has none; a type with a `#[series(opaque)]` field gets none anyway.
 `series(cells)` also implements `SeriesCells`, the store as atomics for a writer in an interrupt
-([series.md](series.md#cells-a-store-shared-with-an-interrupt-seriescells)); every field type needs it too.
+([series.md](series_store.md#cells-a-store-shared-with-an-interrupt)); every field type needs it too.
 
 ## `transparent`
 

@@ -9,7 +9,7 @@ default encoding. The `sparse` directive writes the struct as an [`OptionAnyVec`
 which fields are present, then only those values.
 
 It suits updates that carry any subset of many values. In WireWeaver, the update of an
-[observe request](../api/observing.md#wire-format) is one, with a slot per resource of a trait level.
+[observe request](../advanced/observe_levels.md#on-the-wire) is one, with a slot per resource of a trait level.
 
 ## Declaring the fields
 

@@ -60,7 +60,7 @@ or a `static mut`.
 
 A value of two words can mix two items in a row that is copied while it is written. The code that shares the cells has
 to find and drop such rows. The observe cells count rows for this, see
-[Observing](../api/observing.md#cells-sampling-from-an-interrupt).
+[Sampling in an interrupt](../advanced/observe_cells.md).
 
 All-zero bytes are an empty, valid set of cells. That is why `empty_cells()` can run in a `const fn`, and why the trait
 is `unsafe` to implement. The option is off by default, because a type with a hand-written store inside needs cells of

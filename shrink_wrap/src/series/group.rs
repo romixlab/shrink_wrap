@@ -97,6 +97,10 @@ impl SeriesCtx for RootCtx {
         self.left -= 1;
         Ok(Some(Slot::Present { restart: false }))
     }
+
+    fn present(&self) -> Result<usize, Error> {
+        Ok(self.left)
+    }
 }
 
 /// A run of enum tags (or `Option` tags) positioned at its first item: what a later column's context re-walks.
@@ -371,6 +375,35 @@ impl<'i> EnumTags<'i> {
         })
     }
 
+    /// The tag run of an enum over `ctx`'s items that [skim](Self::skim) accepted, for [SeriesColumns::open]: the
+    /// tags are not checked again, and `rd` is left after the run only when `end` asks for it.
+    pub fn open<C: SeriesCtx>(rd: &mut BufReader<'i>, ctx: &C, end: bool) -> Result<Self, Error> {
+        Self::open_kind(rd, ctx, RunKind::Tag, end)
+    }
+
+    pub(crate) fn open_kind<C: SeriesCtx>(
+        rd: &mut BufReader<'i>,
+        ctx: &C,
+        kind: RunKind,
+        end: bool,
+    ) -> Result<Self, Error> {
+        let m = ctx.present()?;
+        if m == 0 {
+            return Ok(EnumTags {
+                run: None,
+                prev: None,
+            });
+        }
+        let run = RunReader::new(*rd, kind, m)?;
+        if end {
+            *rd = run.finish()?;
+        }
+        Ok(EnumTags {
+            run: Some(TagRun { run }),
+            prev: None,
+        })
+    }
+
     /// The run at its first item, for [VariantCtx] and [SiblingCtx].
     pub fn tag_run(&self) -> Option<TagRun<'i>> {
         self.run
@@ -405,6 +438,12 @@ impl StructExtent {
             StructExtent::Count(count) => j < count as usize,
             StructExtent::End(end) => rd.bit_pos() < end,
         }
+    }
+
+    /// Whether the group's end is known from its head (a nested evolvable struct), so that its last field need not
+    /// be walked to find it.
+    pub fn knows_end(&self) -> bool {
+        matches!(self, StructExtent::End(_))
     }
 
     /// After the fields the reader knows (`known` of them): skips the columns of fields it doesn't know. A nested
@@ -614,6 +653,23 @@ pub trait SeriesColumns<'i>: Sized {
         Ok(Self::tag_run(&reader))
     }
 
+    /// The cursors of a group [validate_group](Self::validate_group) accepted, what [Series::iter] reads them
+    /// from: like [skim](Self::skim), but the values are not checked again and, with `end` false, nothing after
+    /// the group is wanted, so its last column is not walked and `rd` is left anywhere in it. A column before
+    /// another one is still walked to find where the next starts. Data that doesn't skim is an `Error` here or in
+    /// [next](Self::next), never a panic. Hand-written impls get a default that calls `skim`.
+    ///
+    /// [Series::iter]: super::Series::iter
+    fn open<C: SeriesCtx>(
+        rd: &mut BufReader<'i>,
+        ctx: C,
+        level: Level,
+        end: bool,
+    ) -> Result<Self::Reader, Error> {
+        let _ = end;
+        Self::skim(rd, ctx, level)
+    }
+
     /// The next item of the subsequence from the column cursors, `restart` as the context had it.
     fn next(reader: &mut Self::Reader, restart: bool) -> Result<Self, Error>;
 
@@ -668,6 +724,24 @@ impl<'i> OpaqueReader<'i> {
         *rd = walk.finish()?;
         Ok(OpaqueReader(Some(run)))
     }
+
+    /// The run over `ctx`'s items that [skim](Self::skim) accepted, for [SeriesColumns::open]: the values are not
+    /// checked again, and `rd` is left after the run only when `end` asks for it.
+    pub(crate) fn open<C: SeriesCtx>(
+        rd: &mut BufReader<'i>,
+        ctx: &C,
+        end: bool,
+    ) -> Result<Self, Error> {
+        let m = ctx.present()?;
+        if m == 0 {
+            return Ok(OpaqueReader(None));
+        }
+        let run = RunReader::new(*rd, Opaque, m)?;
+        if end {
+            *rd = run.finish()?;
+        }
+        Ok(OpaqueReader(Some(run)))
+    }
 }
 
 impl<V: PartialEq> OpaqueField<V> {
@@ -690,6 +764,15 @@ impl<V: PartialEq> OpaqueField<V> {
         V: DeserializeShrinkWrap<'i>,
     {
         OpaqueReader::skim(rd, ctx, |bytes| V::from_ww_bytes(bytes).map(|_| ()))
+    }
+
+    /// [SeriesColumns::open] of the field: the run's values were checked by [skim](Self::skim).
+    pub fn open<'i, C: SeriesCtx>(
+        rd: &mut BufReader<'i>,
+        ctx: &C,
+        end: bool,
+    ) -> Result<OpaqueReader<'i>, Error> {
+        OpaqueReader::open(rd, ctx, end)
     }
 
     pub fn next<'i>(reader: &mut OpaqueReader<'i>) -> Result<V, Error>

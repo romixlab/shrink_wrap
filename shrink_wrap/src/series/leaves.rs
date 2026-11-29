@@ -16,16 +16,21 @@ use super::{BitSink, SeriesPolicy, XorBits, bound, sign_extend};
 use crate::un::{IN, U3, U4, U5, U6, UN};
 use crate::{BufReader, Error, INib32, IVlq32, IVlq64, Nibble, RefVec, UNib32, UVlq32, UVlq64};
 
-/// Skims a numeric column over `ctx`'s items: `None` for no items (no column is written).
+/// Skims a numeric column over `ctx`'s items: `None` for no items (no column is written). Without `walk` (an
+/// [open](SeriesColumns::open) that wants no end) only the header is read and `rd` stays.
 fn skim_numeric<'i, C: SeriesCtx>(
     rd: &mut BufReader<'i>,
     ctx: &C,
     kind: NumericKind,
+    walk: bool,
 ) -> Result<Option<NumericReader<'i>>, Error> {
     if ctx.present()? == 0 {
         return Ok(None);
     }
     let reader = NumericReader::new(*rd, kind)?;
+    if !walk {
+        return Ok(Some(reader));
+    }
     let mut walk = reader;
     ctx.for_each_present(|restart| walk.next(restart).map(|_| ()))?;
     *rd = walk.rest();
@@ -35,11 +40,15 @@ fn skim_numeric<'i, C: SeriesCtx>(
 fn skim_float<'i, T: XorBits, C: SeriesCtx>(
     rd: &mut BufReader<'i>,
     ctx: &C,
+    walk: bool,
 ) -> Result<Option<FloatReader<'i, T>>, Error> {
     if ctx.present()? == 0 {
         return Ok(None);
     }
     let reader = FloatReader::<T>::new(*rd)?;
+    if !walk {
+        return Ok(Some(reader));
+    }
     let mut walk = reader.clone();
     ctx.for_each_present(|restart| walk.next(restart).map(|_| ()))?;
     *rd = walk.rest();
@@ -50,11 +59,15 @@ fn skim_numeric128<'i, C: SeriesCtx>(
     rd: &mut BufReader<'i>,
     ctx: &C,
     signed: bool,
+    walk: bool,
 ) -> Result<Option<Numeric128Reader<'i>>, Error> {
     if ctx.present()? == 0 {
         return Ok(None);
     }
     let reader = Numeric128Reader::new(*rd, signed)?;
+    if !walk {
+        return Ok(Some(reader));
+    }
     let mut walk = reader;
     ctx.for_each_present(|_| walk.next().map(|_| ()))?;
     *rd = walk.rest();
@@ -124,7 +137,16 @@ macro_rules! numeric_leaf {
                 ctx: C,
                 _level: Level,
             ) -> Result<Self::Reader, Error> {
-                skim_numeric(rd, &ctx, NumericKind::new($width, $signed))
+                skim_numeric(rd, &ctx, NumericKind::new($width, $signed), true)
+            }
+
+            fn open<C: SeriesCtx>(
+                rd: &mut BufReader<'i>,
+                ctx: C,
+                _level: Level,
+                end: bool,
+            ) -> Result<Self::Reader, Error> {
+                skim_numeric(rd, &ctx, NumericKind::new($width, $signed), end)
             }
 
             fn next(reader: &mut Self::Reader, restart: bool) -> Result<Self, Error> {
@@ -217,7 +239,16 @@ macro_rules! numeric128 {
                 ctx: C,
                 _level: Level,
             ) -> Result<Self::Reader, Error> {
-                skim_numeric128(rd, &ctx, $signed)
+                skim_numeric128(rd, &ctx, $signed, true)
+            }
+
+            fn open<C: SeriesCtx>(
+                rd: &mut BufReader<'i>,
+                ctx: C,
+                _level: Level,
+                end: bool,
+            ) -> Result<Self::Reader, Error> {
+                skim_numeric128(rd, &ctx, $signed, end)
             }
 
             fn next(reader: &mut Self::Reader, _restart: bool) -> Result<Self, Error> {
@@ -265,7 +296,16 @@ macro_rules! float_leaf {
                 ctx: C,
                 _level: Level,
             ) -> Result<Self::Reader, Error> {
-                skim_float(rd, &ctx)
+                skim_float(rd, &ctx, true)
+            }
+
+            fn open<C: SeriesCtx>(
+                rd: &mut BufReader<'i>,
+                ctx: C,
+                _level: Level,
+                end: bool,
+            ) -> Result<Self::Reader, Error> {
+                skim_float(rd, &ctx, end)
             }
 
             fn next(reader: &mut Self::Reader, restart: bool) -> Result<Self, Error> {
@@ -310,6 +350,23 @@ impl<'i> SeriesColumns<'i> for bool {
         }
         let run = RunReader::new(*rd, RunKind::Bool, m)?;
         *rd = run.finish()?;
+        Ok(Some(run))
+    }
+
+    fn open<C: SeriesCtx>(
+        rd: &mut BufReader<'i>,
+        ctx: C,
+        _level: Level,
+        end: bool,
+    ) -> Result<Self::Reader, Error> {
+        let m = ctx.present()?;
+        if m == 0 {
+            return Ok(None);
+        }
+        let run = RunReader::new(*rd, RunKind::Bool, m)?;
+        if end {
+            *rd = run.finish()?;
+        }
         Ok(Some(run))
     }
 
@@ -417,6 +474,24 @@ macro_rules! opaque_leaf {
                 Ok(Some(run))
             }
 
+            // the values were checked by the skim, a value that isn't one is an `Error` of `next`
+            fn open<C: SeriesCtx>(
+                rd: &mut BufReader<'i>,
+                ctx: C,
+                _level: Level,
+                end: bool,
+            ) -> Result<Self::Reader, Error> {
+                let m = ctx.present()?;
+                if m == 0 {
+                    return Ok(None);
+                }
+                let run = RunReader::new(*rd, Opaque, m)?;
+                if end {
+                    *rd = run.finish()?;
+                }
+                Ok(Some(run))
+            }
+
             fn next(reader: &mut Self::Reader, _restart: bool) -> Result<Self, Error> {
                 <$ty as OpaqueBytes>::from_bytes(column(reader)?.next()?)
             }
@@ -474,6 +549,18 @@ impl<'i, X: SeriesColumns<'i>> SeriesColumns<'i> for Option<X> {
     ) -> Result<Self::Reader, Error> {
         let tags = EnumTags::skim_kind(rd, &ctx, RunKind::OptionTag, |_| Ok(()))?;
         let some = X::skim(rd, VariantCtx::new(ctx, tags.tag_run(), 1), Level::Nested)?;
+        Ok(OptionReader { tags, some })
+    }
+
+    fn open<C: SeriesCtx>(
+        rd: &mut BufReader<'i>,
+        ctx: C,
+        _level: Level,
+        end: bool,
+    ) -> Result<Self::Reader, Error> {
+        let tags = EnumTags::open_kind(rd, &ctx, RunKind::OptionTag, true)?;
+        let vctx = VariantCtx::new(ctx, tags.tag_run(), 1);
+        let some = X::open(rd, vctx, Level::Nested, end)?;
         Ok(OptionReader { tags, some })
     }
 
@@ -589,6 +676,23 @@ macro_rules! tuple {
                 let mut runs: [Option<TagRun<'i>>; $n] = [None; $n];
                 let readers = ($({
                     let r = $t::skim(rd, SiblingCtx::new(ctx.clone(), runs), Level::Nested)?;
+                    runs[$idx] = $t::tag_run(&r);
+                    r
+                },)+);
+                Ok((SiblingTags::new(), readers))
+            }
+
+            #[allow(unused_assignments)]
+            fn open<C: SeriesCtx>(
+                rd: &mut BufReader<'i>,
+                ctx: C,
+                _level: Level,
+                end: bool,
+            ) -> Result<Self::Reader, Error> {
+                let mut runs: [Option<TagRun<'i>>; $n] = [None; $n];
+                let readers = ($({
+                    let sctx = SiblingCtx::new(ctx.clone(), runs);
+                    let r = $t::open(rd, sctx, Level::Nested, end || $idx + 1 != $n)?;
                     runs[$idx] = $t::tag_run(&r);
                     r
                 },)+);
@@ -714,6 +818,22 @@ macro_rules! bit_count_enum {
                 Ok((tags, readers))
             }
 
+            fn open<C: SeriesCtx>(
+                rd: &mut BufReader<'i>,
+                ctx: C,
+                _level: Level,
+                end: bool,
+            ) -> Result<Self::Reader, Error> {
+                let tags = EnumTags::open(rd, &ctx, true)?;
+                let readers = ($({
+                    let vctx = VariantCtx::new(ctx.clone(), tags.tag_run(), $d);
+                    let bits = <$bits>::open(rd, vctx.clone(), Level::Nested, true)?;
+                    // variant 3 is the last
+                    (bits, <$val>::open(rd, vctx, Level::Nested, end || $d != 3)?)
+                },)+);
+                Ok((tags, readers))
+            }
+
             fn validate_group<C: SeriesCtx>(
                 rd: &mut BufReader<'i>,
                 ctx: C,
@@ -808,6 +928,26 @@ impl<'i, X: SeriesColumns<'i> + Default, const N: usize> SeriesColumns<'i> for [
         let mut elements: [Option<X::Reader>; N] = core::array::from_fn(|_| None);
         for j in 0..N {
             let r = X::skim(rd, SiblingCtx::new(ctx.clone(), runs), Level::Nested)?;
+            runs[j] = X::tag_run(&r);
+            elements[j] = Some(r);
+        }
+        Ok(ArrayReader {
+            sib: SiblingTags::new(),
+            elements,
+        })
+    }
+
+    fn open<C: SeriesCtx>(
+        rd: &mut BufReader<'i>,
+        ctx: C,
+        _level: Level,
+        end: bool,
+    ) -> Result<Self::Reader, Error> {
+        let mut runs: [Option<TagRun<'i>>; N] = [None; N];
+        let mut elements: [Option<X::Reader>; N] = core::array::from_fn(|_| None);
+        for j in 0..N {
+            let sctx = SiblingCtx::new(ctx.clone(), runs);
+            let r = X::open(rd, sctx, Level::Nested, end || j + 1 != N)?;
             runs[j] = X::tag_run(&r);
             elements[j] = Some(r);
         }

@@ -1,0 +1,41 @@
+<svg class="ww-svg" viewBox="0 0 486 104" width="486" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>A unit struct between two numbers</title>
+  <desc>The bytes 01, 02 and 00: the first number, the second number, then a nibble of padding and the nibble at the back of the message that holds the length of the unit struct, 0.</desc>
+  <text x="4" y="45" class="strong">(1, Marker, 2)</text>
+  <text x="186" y="22" text-anchor="middle" class="mono">01</text>
+  <text x="298" y="22" text-anchor="middle" class="mono">02</text>
+  <text x="410" y="22" text-anchor="middle" class="mono">00</text>
+  <rect x="130" y="30" width="112" height="24" class="tint-blue"/>
+  <text x="186" y="70" text-anchor="middle" class="small">first number</text>
+  <rect x="242" y="30" width="112" height="24" class="tint-green"/>
+  <text x="298" y="86" text-anchor="middle" class="small">second number</text>
+  <rect x="354" y="30" width="56" height="24" class="faint"/>
+  <text x="382" y="70" text-anchor="middle" class="small">padding</text>
+  <rect x="410" y="30" width="56" height="24" class="tint-amber"/>
+  <text x="438" y="86" text-anchor="middle" class="small">length of Marker</text>
+  <path d="M130 26 V54" class="line"/>
+  <path d="M144 48 V54" class="thin"/>
+  <path d="M158 48 V54" class="thin"/>
+  <path d="M172 48 V54" class="thin"/>
+  <path d="M186 48 V54" class="thin"/>
+  <path d="M200 48 V54" class="thin"/>
+  <path d="M214 48 V54" class="thin"/>
+  <path d="M228 48 V54" class="thin"/>
+  <path d="M242 26 V54" class="line"/>
+  <path d="M256 48 V54" class="thin"/>
+  <path d="M270 48 V54" class="thin"/>
+  <path d="M284 48 V54" class="thin"/>
+  <path d="M298 48 V54" class="thin"/>
+  <path d="M312 48 V54" class="thin"/>
+  <path d="M326 48 V54" class="thin"/>
+  <path d="M340 48 V54" class="thin"/>
+  <path d="M354 26 V54" class="line"/>
+  <path d="M368 48 V54" class="thin"/>
+  <path d="M382 48 V54" class="thin"/>
+  <path d="M396 48 V54" class="thin"/>
+  <path d="M410 48 V54" class="thin"/>
+  <path d="M424 48 V54" class="thin"/>
+  <path d="M438 48 V54" class="thin"/>
+  <path d="M452 48 V54" class="thin"/>
+  <path d="M466 26 V54" class="line"/>
+</svg>

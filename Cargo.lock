@@ -96,6 +96,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
 
 [[package]]
+name = "book_outputs"
+version = "0.1.0"
+
+[[package]]
 name = "borsh"
 version = "1.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -548,6 +552,7 @@ dependencies = [
 name = "shrink_wrap"
 version = "0.2.0"
 dependencies = [
+ "book_outputs",
  "defmt",
  "either",
  "hex-literal",

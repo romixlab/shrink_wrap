@@ -579,6 +579,7 @@ Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
 
 ### 📚 Documentation
 
+- The derive and size assumption pages show tested code and figures drawn from real bytes.
 - New logo in the README: a heatshrink sleeve shrunk onto wire_weaver's twisted pair, light and dark; replaces the
   old one with the Rust gear
 - Logo wordmark reads `ShrinkWrap`, centred in a sleeve with round, gently narrowing ends, the twisted pair showing

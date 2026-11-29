@@ -62,6 +62,11 @@ lint-c:
     cc -std=c99 -Wall -Wextra -Werror -pedantic -Wconversion -Wsign-conversion -o target/head_tail_c shrink_wrap/tests/head_tail_c.c
     target/head_tail_c
 
+# The outputs of the docs' examples (docs/generated/), written again by their `book_output_*` tests
+book-outputs:
+    rm -rf docs/generated
+    WW_BOOK_OUTPUTS=write cargo nextest run --workspace -E 'test(/book_output/)'
+
 # The series cells round trips and the in-place builders under miri (needs `rustup component add miri` on the toolchain `nightly` names)
 miri:
     cargo +{{ nightly }} miri test -p shrink_wrap --lib cells_tests

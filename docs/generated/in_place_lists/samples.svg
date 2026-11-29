@@ -1,4 +1,4 @@
-<svg class="ww-svg" viewBox="0 0 822 200" width="822" height="200" role="img" xmlns="http://www.w3.org/2000/svg">
+<svg class="vz-svg" viewBox="0 0 822 200" width="822" height="200" role="img" xmlns="http://www.w3.org/2000/svg">
   <title>A list of three 12-bit samples written in place</title>
   <desc>Seven bytes: the number 7, the samples 023, 123 and 223 packed bit after bit, the flag, padding, and the count of the list, 3, in the last nibble.</desc>
   <text x="4" y="45" class="strong">message</text>

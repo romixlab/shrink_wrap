@@ -78,7 +78,7 @@ These are their bytes:
 A unit struct has no data, but inside a parent it records its length like any evolvable struct. That length is a
 nibble, which usually shares a byte with a neighbor:
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/derive/unit_struct.svg"
 <figcaption>A unit struct costs the nibble of its length.</figcaption>
 </figure>

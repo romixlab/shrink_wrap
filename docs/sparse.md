@@ -29,7 +29,7 @@ slot `N` instead; slot numbers increase, and gaps are allowed.
 With two fields present, the first byte says that the header uses one bit per slot and covers seven slots (`17`). The
 next byte holds those bits, then come the speed and the bit of `on`:
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/sparse/motor.svg"
 <figcaption>The slots 2 to 4 take only their presence bits.</figcaption>
 </figure>

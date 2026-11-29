@@ -24,7 +24,7 @@ value then follows as a small step from the one before.
 The `Series` has the same size as the list here, because five values are too few to gain. The bits show what it
 stores:
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/series/numbers.svg"
 <figcaption>Five readings as a series: the first value, then steps from the one before.</figcaption>
 </figure>

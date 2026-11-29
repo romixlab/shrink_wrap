@@ -1,4 +1,4 @@
-<svg class="ww-svg" viewBox="0 0 598 104" width="598" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
+<svg class="vz-svg" viewBox="0 0 598 104" width="598" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
   <title>A frame of 32 bits</title>
   <desc>Four bytes: three bits of kind, the offset with its tag bit and seven bits, the register with its two tag bits, ten bits of address, a write bit and three bits of length, and five bits of tail.</desc>
   <text x="4" y="45" class="strong">Frame</text>

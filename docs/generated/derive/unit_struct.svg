@@ -1,4 +1,4 @@
-<svg class="ww-svg" viewBox="0 0 486 104" width="486" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
+<svg class="vz-svg" viewBox="0 0 486 104" width="486" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
   <title>A unit struct between two numbers</title>
   <desc>The bytes 01, 02 and 00: the first number, the second number, then a nibble of padding and the nibble at the back of the message that holds the length of the unit struct, 0.</desc>
   <text x="4" y="45" class="strong">(1, Marker, 2)</text>

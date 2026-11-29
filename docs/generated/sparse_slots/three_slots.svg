@@ -1,4 +1,4 @@
-<svg class="ww-svg" viewBox="0 0 822 104" width="822" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
+<svg class="vz-svg" viewBox="0 0 822 104" width="822" height="104" role="img" xmlns="http://www.w3.org/2000/svg">
   <title>Three present slots in an OptionAnyVec</title>
   <desc>Six bytes: a header nibble with the mode and one with the number of slots, four bits that mark slots 0, 2 and 3, padding, the value of slot 0, the two letters of slot 2, the bit of slot 3, padding, and the length of the text in the last nibble.</desc>
   <text x="4" y="45" class="strong">slots 0, 2, 3</text>

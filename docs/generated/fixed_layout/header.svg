@@ -1,4 +1,4 @@
-<svg class="ww-svg" viewBox="0 0 822 200" width="822" height="200" role="img" xmlns="http://www.w3.org/2000/svg">
+<svg class="vz-svg" viewBox="0 0 822 200" width="822" height="200" role="img" xmlns="http://www.w3.org/2000/svg">
   <title>A header with a fixed layout</title>
   <desc>Seven bytes: the urgent bit and the three bits of retries with padding, the count 1234, the id 9 of the inner type, the presence bit of extra with padding, and the number BEEF.</desc>
   <text x="4" y="45" class="strong">Header</text>

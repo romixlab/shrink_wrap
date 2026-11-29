@@ -31,7 +31,7 @@ It also adds `from_fixed` and `to_fixed`, which load and store at those offsets 
 --8<-- "shrink_wrap/tests/book/layouts.rs:both_ways"
 ```
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/fixed_layout/header.svg"
 <figcaption>The seven bytes of a header with the extra field present.</figcaption>
 </figure>

@@ -56,7 +56,7 @@ example:
 --8<-- "shrink_wrap/tests/book/showcase.rs:frame_bytes"
 ```
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/showcase/frame.svg"
 <figcaption>The 32 bits of the frame, field by field.</figcaption>
 </figure>

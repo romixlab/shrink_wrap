@@ -56,7 +56,7 @@ These are the bytes:
 The `sized` enum and the flag share one byte. The evolvable one takes two bytes, because it is padded to a byte of
 its own and its length has to be stored:
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/size_assumptions/fields.svg"
 <figcaption>The bytes of the two payloads, bit by bit.</figcaption>
 </figure>

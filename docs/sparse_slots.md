@@ -28,7 +28,7 @@ To read, you ask for the slots in order, each as its type. An absent slot reads 
 The first byte is the header: the mode (`1`) and the number of slots it covers (`4`). The next four bits say which
 slots are present, then the values follow:
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/sparse_slots/three_slots.svg"
 <figcaption>Slots 0, 2 and 3 are present; slot 1 takes only its presence bit.</figcaption>
 </figure>

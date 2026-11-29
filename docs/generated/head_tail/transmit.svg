@@ -1,4 +1,4 @@
-<svg class="ww-svg" viewBox="0 0 822 296" width="822" height="296" role="img" xmlns="http://www.w3.org/2000/svg">
+<svg class="vz-svg" viewBox="0 0 822 296" width="822" height="296" role="img" xmlns="http://www.w3.org/2000/svg">
   <title>A head of constant length and the tail after it</title>
   <desc>The head is seven bytes: the channel, the bit that says glitch is present, the count of errors, the length of the name and the defer bit. The tail holds the glitch, the error 0A0B and the two letters of the name.</desc>
   <text x="4" y="45" class="strong">Transmit</text>

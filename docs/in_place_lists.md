@@ -34,7 +34,7 @@ The bytes are the same as for a `RefVec::Slice` of the three samples, so a reade
 The samples are packed bit after bit, like in any list. The flag takes the next bit, and the count `3` sits at the
 back:
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/in_place_lists/samples.svg"
 <figcaption>Three 12-bit samples written in place, then a flag.</figcaption>
 </figure>

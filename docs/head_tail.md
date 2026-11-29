@@ -39,7 +39,7 @@ These are the bytes:
 --8<-- "shrink_wrap/tests/book/layouts.rs:head_tail_bytes"
 ```
 
-<figure class="ww-figure" markdown="0">
+<figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/head_tail/transmit.svg"
 <figcaption>The head ends after the defer bit; the tail holds the variable parts.</figcaption>
 </figure>

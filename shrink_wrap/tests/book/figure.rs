@@ -59,7 +59,7 @@ pub fn byte_strips(title: &str, description: &str, strips: &[Strip<'_>]) -> Stri
     line(
         out,
         format_args!(
-            "<svg class=\"ww-svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\" \
+            "<svg class=\"vz-svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\" \
              role=\"img\" xmlns=\"http://www.w3.org/2000/svg\">"
         ),
     );

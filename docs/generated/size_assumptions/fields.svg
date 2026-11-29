@@ -1,4 +1,4 @@
-<svg class="ww-svg" viewBox="0 0 374 200" width="374" height="200" role="img" xmlns="http://www.w3.org/2000/svg">
+<svg class="vz-svg" viewBox="0 0 374 200" width="374" height="200" role="img" xmlns="http://www.w3.org/2000/svg">
   <title>A sized and an evolvable field</title>
   <desc>With a sized enum, the two bits of the enum and the flag after it share one byte, E0. With an evolvable enum, the first byte, C0, holds the enum padded to a byte, and the second, 81, holds the flag and a nibble with the length 1.</desc>
   <text x="4" y="45" class="strong">sized</text>

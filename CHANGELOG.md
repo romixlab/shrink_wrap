@@ -582,6 +582,10 @@ Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
 - The derive, size assumption and special type pages show tested code and figures drawn from real bytes.
 - Special types are split into a page each: `TailSize`, array types, in-place lists and sparse slots.
 - The series page is split into four: overview, sizes, the device store and cost, with tested code.
+- The wire format page is split into internals and encodings of the special types; the code size page is split into
+  four Nomicon pages: the bench, where the bytes went, hot paths and build settings, and what is left. Both gained
+  a generated figure (the FIFO of lengths, a flash bar chart); four of the six bare code blocks on the wire format
+  page are now tested, the rest marked as sketches.
 - The showcase is split into bits and numbers, flags and lengths, and borrowing and patching, with tested code.
 - The use cases are split into ring files, request frames and small messages, with tested code.
 - Fixed, head and tail, and sparse layouts have a page each, with tested code and figures.

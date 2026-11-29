@@ -35,7 +35,7 @@ next byte holds those bits, then come the speed and the bit of `on`:
 </figure>
 
 The writer picks the header form with the fewest bits for the set of present fields, as the
-[wire format page](wire_format.md#optionanyvec) describes. A value with nothing present takes no bytes.
+[wire format page](wire_format_encodings.md#optionanyvec) describes. A value with nothing present takes no bytes.
 
 A field can have any type, including another `sparse` struct. A tree of levels is then one message, with one slot for
 each child level. The borrowed and the owned types write the same bytes.

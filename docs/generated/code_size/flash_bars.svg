@@ -1,0 +1,34 @@
+<svg class="vz-svg" viewBox="0 0 440 316" width="440" height="316" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Flash per feature on Cortex-M0+ and RISC-V</title>
+  <desc>Bytes of .text and .rodata for five cases, on thumbv6m (Cortex-M0+) and rv32ic, after the five changes of this page: from an empty image, through a writer with no lengths and a struct, to the full derived codec and the hand-written one it is measured against.</desc>
+  <path d="M10 256 H430" class="line"/>
+  <rect x="10" y="8" width="14" height="14" class="blue"/>
+  <text x="30" y="19" class="small">rv32ic</text>
+  <rect x="100" y="8" width="14" height="14" class="green"/>
+  <text x="120" y="19" class="small">thumbv6m</text>
+  <rect x="10" y="255" width="26" height="1" class="blue"/>
+  <text x="23" y="251" text-anchor="middle" class="small mono">38</text>
+  <rect x="36" y="255" width="26" height="1" class="green"/>
+  <text x="49" y="251" text-anchor="middle" class="small mono">44</text>
+  <text x="33" y="274" text-anchor="middle" class="small mono">empty</text>
+  <rect x="94" y="244" width="26" height="12" class="blue"/>
+  <text x="107" y="240" text-anchor="middle" class="small mono">462</text>
+  <rect x="120" y="246" width="26" height="10" class="green"/>
+  <text x="133" y="242" text-anchor="middle" class="small mono">384</text>
+  <text x="117" y="274" text-anchor="middle" class="small mono">rw_ser</text>
+  <rect x="178" y="230" width="26" height="26" class="blue"/>
+  <text x="191" y="226" text-anchor="middle" class="small mono">964</text>
+  <rect x="204" y="234" width="26" height="22" class="green"/>
+  <text x="217" y="230" text-anchor="middle" class="small mono">830</text>
+  <text x="201" y="274" text-anchor="middle" class="small mono">struct_ser</text>
+  <rect x="262" y="36" width="26" height="220" class="blue"/>
+  <text x="275" y="32" text-anchor="middle" class="small mono">8062</text>
+  <rect x="288" y="79" width="26" height="177" class="green"/>
+  <text x="301" y="75" text-anchor="middle" class="small mono">6512</text>
+  <text x="285" y="274" text-anchor="middle" class="small mono">busgen, final</text>
+  <rect x="346" y="99" width="26" height="157" class="blue"/>
+  <text x="359" y="95" text-anchor="middle" class="small mono">5762</text>
+  <rect x="372" y="136" width="26" height="120" class="green"/>
+  <text x="385" y="132" text-anchor="middle" class="small mono">4408</text>
+  <text x="369" y="274" text-anchor="middle" class="small mono">busgen_hand</text>
+</svg>

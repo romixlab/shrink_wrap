@@ -30,7 +30,7 @@ stores:
 </figure>
 
 A step of 0 costs one bit, and a small step costs 9 bits. A step that doesn't fit takes the full width of the number.
-The codes are in [wire format internals](wire_format.md#the-delta-and-xor-codes).
+The codes are in [wire format internals](wire_format_encodings.md#the-delta-and-xor-codes).
 
 ## Timestamps and floats
 

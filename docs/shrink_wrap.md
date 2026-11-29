@@ -75,6 +75,7 @@ For the exact bytes, bit by bit, see [wire format internals](wire_format.md).
 | [Showcase](showcase.md)                  | Advanced | Worked, byte-verified tricks in three pages                                            |
 | [Use cases](use_cases.md)                | Advanced | Ring files, request frames and small messages                                          |
 | [ShrinkWrap in C](../c.md)               | Advanced | The C reader and writer                                                                |
-| [Wire format internals](wire_format.md)  | Nomicon  | The FIFO of lengths, `BufWriter`/`BufReader`, `ElementSize`, exact encodings           |
-| [Code size on small CPUs](code_size.md)  | Nomicon  | What ShrinkWrap costs in flash and why                                                 |
+| [Wire format internals](wire_format.md)  | Nomicon  | The FIFO of lengths, `BufWriter`/`BufReader`, `ElementSize`                            |
+| [Encodings of the special types](wire_format_encodings.md) | Nomicon | The exact bits of `TailSize`, `UN`/`IN`, delta and XOR codes, `OptionAnyVec`, `Series<T>` |
+| [Code size on small CPUs](code_size.md)  | Nomicon  | What ShrinkWrap costs in flash and why, in four pages                                  |
 | [What a series costs](series_cost.md)    | Nomicon  | Instructions, cycles and flash of `Series` on small CPUs                               |

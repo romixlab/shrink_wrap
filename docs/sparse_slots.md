@@ -34,7 +34,7 @@ slots are present, then the values follow:
 </figure>
 
 The writer picks the smallest of four header forms for the set of present slots.
-[The wire format page](wire_format.md#optionanyvec) describes all four.
+[The wire format page](wire_format_encodings.md#optionanyvec) describes all four.
 
 ## How much it saves
 

@@ -80,4 +80,4 @@ tag as an unknown one. One protocol enum can then serve firmware images that eac
 
 On a Cortex-M0, the codec of one protocol's request and reply enums takes 4,590 bytes through values. Through views
 and writers it takes 3,894 bytes. A hand-written codec takes 4,408, and the derived `shrink_wrap` one 6,652.
-[The code size page](code_size.md#head-and-tail) has the measurements.
+[The code size page](code_size_bytes.md#head-and-tail) has the measurements.

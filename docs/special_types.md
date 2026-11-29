@@ -17,5 +17,5 @@ page helps you pick one. Each type then has a page that shows how to use it.
 | send only some of many optional values                      | `OptionAnyVec`, `EitherAnyVec`     | [Sparse slots](sparse_slots.md)                             |
 | compress a long run of readings                             | `Series<T>`                        | [Series](series.md)                                         |
 
-None of them changes how the plain types are encoded. [Wire format internals](wire_format.md#encodings-of-the-special-types)
+None of them changes how the plain types are encoded. [Encodings of the special types](wire_format_encodings.md)
 describes their exact bits, for readers who implement the format.

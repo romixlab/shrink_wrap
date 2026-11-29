@@ -97,7 +97,7 @@ firmware's own crate, so a `[profile.release.package.shrink_wrap]` override does
 A firmware that stays at `z` gets the speed of the bit writer back with the `fast-io` feature of `shrink_wrap`. From
 Rust 1.101 or on nightly, `optimize-speed` does it too. By default the bit writer is out of line at `z`, which is
 0.75 KB smaller and up to 22 % slower. See
-[Hot paths at opt-level z](code_size.md#hot-paths-at-opt-level-z).
+[Hot paths at opt-level z](code_size_hot_paths.md#hot-paths-at-opt-level-z).
 
 ## A prefix per item
 

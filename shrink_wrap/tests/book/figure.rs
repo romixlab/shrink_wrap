@@ -189,3 +189,103 @@ fn escape(text: &str) -> String {
         .replace('<', "&lt;")
         .replace('>', "&gt;")
 }
+
+/// Height of the tallest bar.
+const BAR_MAX_PX: u32 = 220;
+/// Width of one bar, and the gap after a group of two.
+const BAR_PX: u32 = 26;
+const BAR_GAP_PX: u32 = 6;
+const GROUP_GAP_PX: u32 = 26;
+/// Room below the bars for the case name, above them for the legend.
+const AXIS_PX: u32 = 60;
+const LEGEND_PX: u32 = 36;
+
+/// A bar chart of `rv32ic` against `thumbv6m` flash, in bytes, one group of two bars per case.
+///
+/// # Panics
+///
+/// When `cases` is empty.
+pub fn flash_bars(title: &str, description: &str, cases: &[(&str, u32, u32)]) -> String {
+    let max = cases
+        .iter()
+        .flat_map(|(_, a, b)| [*a, *b])
+        .max()
+        .expect("at least one case");
+    let group_width = 2 * BAR_PX + BAR_GAP_PX + GROUP_GAP_PX;
+    let width = u32::try_from(cases.len()).expect("a few cases") * group_width + 20;
+    let height = LEGEND_PX + BAR_MAX_PX + AXIS_PX;
+    let mut svg = String::new();
+    let out = &mut svg;
+    line(
+        out,
+        format_args!(
+            "<svg class=\"vz-svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\" \
+             role=\"img\" xmlns=\"http://www.w3.org/2000/svg\">"
+        ),
+    );
+    line(out, format_args!("  <title>{}</title>", escape(title)));
+    line(out, format_args!("  <desc>{}</desc>", escape(description)));
+
+    let baseline = LEGEND_PX + BAR_MAX_PX;
+    line(
+        out,
+        format_args!(
+            "  <path d=\"M10 {baseline} H{}\" class=\"line\"/>",
+            width - 10
+        ),
+    );
+    // Legend.
+    line(
+        out,
+        format_args!("  <rect x=\"10\" y=\"8\" width=\"14\" height=\"14\" class=\"blue\"/>"),
+    );
+    line(
+        out,
+        format_args!("  <text x=\"30\" y=\"19\" class=\"small\">rv32ic</text>"),
+    );
+    line(
+        out,
+        format_args!("  <rect x=\"100\" y=\"8\" width=\"14\" height=\"14\" class=\"green\"/>"),
+    );
+    line(
+        out,
+        format_args!("  <text x=\"120\" y=\"19\" class=\"small\">thumbv6m</text>"),
+    );
+
+    let mut x = 10;
+    for (name, rv32ic, thumbv6m) in cases {
+        for (value, class) in [(*rv32ic, "blue"), (*thumbv6m, "green")] {
+            let bar_height: u32 = (u64::from(value) * u64::from(BAR_MAX_PX) / u64::from(max))
+                .try_into()
+                .expect("a bar fits its own chart");
+            let y = baseline - bar_height;
+            line(
+                out,
+                format_args!(
+                    "  <rect x=\"{x}\" y=\"{y}\" width=\"{BAR_PX}\" height=\"{bar_height}\" class=\"{class}\"/>"
+                ),
+            );
+            line(
+                out,
+                format_args!(
+                    "  <text x=\"{}\" y=\"{}\" text-anchor=\"middle\" class=\"small mono\">{value}</text>",
+                    x + BAR_PX / 2,
+                    y.saturating_sub(4).max(10)
+                ),
+            );
+            x += BAR_PX;
+        }
+        line(
+            out,
+            format_args!(
+                "  <text x=\"{}\" y=\"{}\" text-anchor=\"middle\" class=\"small mono\">{}</text>",
+                x - BAR_PX - BAR_GAP_PX / 2,
+                baseline + 18,
+                escape(name)
+            ),
+        );
+        x += BAR_GAP_PX + GROUP_GAP_PX;
+    }
+    line(out, format_args!("</svg>"));
+    svg
+}

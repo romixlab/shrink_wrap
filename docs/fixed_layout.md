@@ -41,7 +41,7 @@ It also adds `from_fixed` and `to_fixed`, which load and store at those offsets 
 
 On a Cortex-M0, decoding a header of eight integers this way takes 276 bytes of code. Through `BufReader` it takes
 484 bytes.
-[The code size page](code_size.md#fixed-layout-fast-path) has the measurements.
+[The code size page](code_size_bytes.md#fixed-layout-fast-path) has the measurements.
 
 ## A reader in C
 

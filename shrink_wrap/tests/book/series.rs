@@ -185,7 +185,7 @@ mod items {
         // --8<-- [start:steady]
         // 100 samples of a steady signal: the voltage within 1 mV, the current within 2 uA.
         let items: Vec<Sample> = (0..100)
-            .map(|k| sample(3300 + (k % 3) as u16, 152_000 + (k % 5) as i32))
+            .map(|k| sample(3300 + (k % 3) as u16, 152_000 + (k % 5)))
             .collect();
         let list = ser_len(&RefVec::Slice { slice: &items });
         let series = ser_len(&Series::new(&items));

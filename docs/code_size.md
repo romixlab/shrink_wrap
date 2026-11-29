@@ -737,7 +737,7 @@ because they only remove request kinds and keep every byte: see the next section
 - `streams`: counted and reliable streams and credit sinks. That is `RequestKind::SinkWrite`, `EventKind::StreamItem`
   and the `Ack` / `Resend` / `Query` sideband, with their cursors, codecs and 64-bit positions; `ww_stream` has a
   `streams` feature for its side (tx, rx, sink, codec). Plain streams, `StreamOpen`, observe and introspection stay
-  in every build ([Stream delivery](../api/stream_reliability.md)).
+  in every build ([Stream delivery](../nomicon/stream_loss.md)).
 
 Every server decodes `Request` with one generated function, so before these features every firmware linked the
 decoders of all request kinds, used or not. The discriminants are written out in the enums, so a build without a

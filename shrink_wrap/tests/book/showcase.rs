@@ -197,7 +197,7 @@ mod numbers {
             payload: "ab",
         };
         let len = message.to_ww_bytes(&mut buf).unwrap().len();
-        // The number takes 5 bytes for now: 80 80 80 80 00 61 62 02
+        // The number still takes 5 bytes: 80 80 80 80 00 61 62 02
         assert_eq!(&buf[..len], hex!("80 80 80 80 00 61 62 02"));
 
         // Once the number is known, it goes in and the unused bytes are dropped.

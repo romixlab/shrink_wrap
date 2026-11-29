@@ -66,13 +66,15 @@ For the exact bytes, bit by bit, see [wire format internals](wire_format.md).
 | [Structs and enums](../basic/structs_and_enums.md) | Basic | Your own types, discriminants and variants a reader doesn't know            |
 | [Types that change](../basic/types_that_change.md) | Basic | New fields and variants that old and new readers both read                  |
 | [Derive in depth](derive.md)             | Advanced | Type mapping, defaults and serde, tuple structs, generic types, directives            |
-| [Types in depth](../types.md)            | Advanced | Bounded lists in an API, recursive and generic types, aliases                          |
+| [Types in depth](../advanced/generic_types.md) | Advanced | Generic, bounded and recursive types in an API, types from other crates          |
 | [Size assumptions](size_assumptions.md)  | Advanced | `sized`, `final_structure`, `self_describing`: smaller, but frozen                     |
 | [Derive reference](derive_reference.md)  | Advanced | Every directive of the macro                                                           |
 | [Special types](special_types.md)        | Advanced | `TailSize`, `ArrayString`/`ArrayVec`, compressed sequences, `OptionAnyVec`             |
-| [Fixed and sparse layouts](layouts.md)   | Advanced | `fixed_layout`, `head_tail` and `sparse`: other encodings for special cases            |
-| [Showcase](showcase.md)                  | Advanced | Worked, byte-verified tricks                                                           |
-| [Use cases](use_cases.md)                | Advanced | Real files, frames and messages built with ShrinkWrap                                  |
+| [Fixed and sparse layouts](layouts.md)   | Advanced | `fixed_layout`, `head_tail`, `sparse` and `niche`, a page each                         |
+| [Series](series.md)                      | Advanced | Compressed sequences, their sizes and the device store                                 |
+| [Showcase](showcase.md)                  | Advanced | Worked, byte-verified tricks in three pages                                            |
+| [Use cases](use_cases.md)                | Advanced | Ring files, request frames and small messages                                          |
 | [ShrinkWrap in C](../c.md)               | Advanced | The C reader and writer                                                                |
 | [Wire format internals](wire_format.md)  | Nomicon  | The FIFO of lengths, `BufWriter`/`BufReader`, `ElementSize`, exact encodings           |
 | [Code size on small CPUs](code_size.md)  | Nomicon  | What ShrinkWrap costs in flash and why                                                 |
+| [What a series costs](series_cost.md)    | Nomicon  | Instructions, cycles and flash of `Series` on small CPUs                               |

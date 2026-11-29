@@ -11,7 +11,7 @@ field, each compressed on its own. For samples that change slowly (sensor readin
 A `Series` is a type you reach for explicitly today, in a property, method argument/return or stream item, the same
 way you'd use `Vec<T>`; a `Series` of plain numbers is the [compressed number sequence](special_types.md#compressed-sequences-of-numbers-seriest).
 A stream or property can also opt into batching many samples into one `Series` automatically instead of sending one
-item at a time (API-41, see [Batching](../api/batching.md)); nothing below needs that.
+item at a time (API-41, see [Batching](../advanced/batched_streams.md)); nothing below needs that.
 
 ## Which `T`
 
@@ -288,7 +288,7 @@ store, and a type with a field of such a type needs `series(no_store)` too.
 rows with relaxed stores (on a Cortex-M a plain `str`, as for a global variable), another copies rows into a
 `SeriesStore` with relaxed loads (`copy_rows`), without a lock and without `static mut`. A value of two words can
 mix two items only in a row copied while it is written; the code sharing the cells has to find and drop such rows
-(observe cells count rows, see [observing.md](../api/observing.md#cells-sampling-from-an-interrupt)). All-zero bytes
+(observe cells count rows, see [Sampling in an interrupt](../advanced/observe_cells.md)). All-zero bytes
 are an empty, valid set of cells (`empty_cells()`, or `core::mem::zeroed()` in a `const fn`), which is why the trait
 is `unsafe` to implement. `ww_numeric::NumericValue` has its cells by hand, `ww_si`'s quantities and `Timed` derive
 them. Opt-in, because a type with a hand-written store inside would need cells of its own; strings, byte lists and
@@ -333,6 +333,6 @@ decode's budget (values and bytes of memory, a repeated value counted once per c
 `Series<T>` as a type you put in a property, method or stream today works end to end (phase 1 of SW-60). Picking the
 batch for you — a stream or property opting into batching (no size in the API itself: the device owns the batch
 size through its own config, default 32, and the host picks latency) sending `Series<Timed<T>>` batches instead of
-one item per event — is phase 2, API-41, done: see [Batching](../api/batching.md) for the how-to, sealing, budgets
+one item per event — is phase 2, API-41, done: see [Batching](../advanced/batched_streams.md) for the how-to, sealing, budgets
 and the measured numbers. The numbers above (default batch 32, integer storage, autoranging cost) come from the
 simulator built for that work and hold for `Series` used by hand too.

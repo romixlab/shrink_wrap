@@ -159,7 +159,7 @@ values. Each field is one slot, in declaration order; `#[slot = N]` places a fie
 increase, gaps are allowed).
 
 It is made for updates that carry any subset of many values, such as the per trait level `<Level>Update` of an
-[observe request](../api/observing.md#wire-format), whose slots are the level's resource indices with methods and
+[observe request](../advanced/observe_levels.md#on-the-wire), whose slots are the level's resource indices with methods and
 streams in between:
 
 ```rust

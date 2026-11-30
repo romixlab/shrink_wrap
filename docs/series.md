@@ -6,7 +6,7 @@ level: advanced
 
 `Series<'i, T>` is a list of `T` that is written column by column instead of item by item. Each leaf field of `T` is
 a column, and each column is compressed on its own. For samples that change slowly, such as sensor readings,
-counters and timestamps, the result is three to eight times smaller than a plain list. It stays evolvable, can be
+counters and timestamps, the result is three to eight times smaller than a plain list. It stays [[evolvable]], can be
 read without copying, and works without `std` and without an allocator.
 
 You use a `Series` where you would use a list: as a field, a property, a method argument or a stream item. A stream

@@ -4,8 +4,8 @@ level: advanced
 
 # Head and tail: lists for tiny readers
 
-A type with a list, a string or an optional value in the middle has no fixed layout. For such types, `head_tail` is
-a wire format of its own, made for the smallest reader on a microcontroller.
+A type with a list, a string or an optional value in the middle has no [[fixed]] layout. For such types, `head_tail` is
+a [[wire format]] of its own, made for the smallest reader on a microcontroller.
 
 A value has two parts:
 

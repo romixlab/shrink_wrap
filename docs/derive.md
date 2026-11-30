@@ -75,7 +75,7 @@ These are their bytes:
 --8<-- "shrink_wrap/tests/book/derive.rs:tuple_bytes"
 ```
 
-A unit struct has no data, but inside a parent it records its length like any evolvable struct. That length is a
+A unit struct has no data, but inside a parent it records its length like any [[evolvable]] struct. That length is a
 nibble, which usually shares a byte with a neighbor:
 
 <figure class="vz-figure" markdown="0">
@@ -100,8 +100,8 @@ Everything a struct with named fields can do works the same way: size assumption
 
 ## Enum variants from a newer version
 
-A reader that gets a discriminant it doesn't know would fail with `Error::EnumFutureVersionOrMalformedData`. To
-prevent that, every evolvable enum gets one more variant that you don't write: the derive adds `Unknown(u32)`, as if
+A reader that gets a [[discriminant]] it doesn't know would fail with `Error::EnumFutureVersionOrMalformedData`. To
+prevent that, every [[evolvable]] enum gets one more variant that you don't write: the derive adds `Unknown(u32)`, as if
 it were written last. Take an error enum and a newer version of it:
 
 ```rust

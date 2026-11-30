@@ -4,7 +4,7 @@ level: advanced
 
 # Showcase: flags and lengths
 
-This page shows how presence flags, discriminants and lengths take few bits. Read [bits and numbers](showcase.md)
+This page shows how presence flags, [[discriminants]] and lengths take few bits. Read [bits and numbers](showcase.md)
 first.
 
 ## A flag instead of a tag
@@ -21,7 +21,7 @@ and all of them are packed together:
 
 ## The width of a discriminant
 
-`ww_repr = <width>` sets how many bits an enum's discriminant takes, see
+`ww_repr = <width>` sets how many bits an enum's [[discriminant]] takes, see
 [the derive reference](derive_reference.md#ww_repr-repr-enums-only). Pick the width for the number of variants that
 you will ever need. An enum with three or four variants needs `u2`:
 
@@ -34,7 +34,7 @@ you will ever need. An enum with three or four variants needs `u2`:
 ```
 
 A `sized` enum always takes its declared width. Suppose the enum is really a common default plus a bit of extra
-information. Then `Option<bool>` is smaller on average, because its width isn't fixed:
+information. Then `Option<bool>` is smaller on average, because its width isn't [[fixed]]:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/showcase.rs:option_bool"
@@ -44,7 +44,7 @@ The worst case is the same 2 bits, but the common case, `None`, takes 1 bit inst
 
 ## A default that costs one bit
 
-A time zone is usually UTC. An enum with a one-bit discriminant gives UTC one bit and any other zone one bit plus the
+A time zone is usually UTC. An enum with a one-bit [[discriminant]] gives UTC one bit and any other zone one bit plus the
 bits of its offset:
 
 ```rust

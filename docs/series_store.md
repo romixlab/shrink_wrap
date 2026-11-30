@@ -25,7 +25,7 @@ kept like this:
 - A struct or a tuple: the stores of its fields.
 - An array `[X; M]`: `M` stores of `X`.
 - An `Option<X>`: an array of flags and the store of `X`.
-- An enum: an array of discriminants and the stores of the fields of every data variant.
+- An enum: an array of [[discriminants]] and the stores of the fields of every data variant.
 - `PhantomData`: nothing.
 
 The store of an enum with several data variants can be larger than the enum. For `enum { A(u32), B(u32) }`, a store

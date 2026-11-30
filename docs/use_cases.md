@@ -4,7 +4,7 @@ level: advanced
 
 # Use case: ring files
 
-ShrinkWrap is useful outside remote procedure calls and outside `no_std`. A dense, evolvable format with bounded values
+[[ShrinkWrap]] is useful outside remote procedure calls and outside `no_std`. A dense, [[evolvable]] format with bounded values
 helps on a desktop as well, for files, streams and messages with a size cap. Three use cases follow. This one keeps a
 history in files, [the next](use_cases_frames.md) frames messages on a stream, and
 [the last](use_cases_gossip.md) shrinks small messages. A test asserts every size and byte sequence of the three.
@@ -15,7 +15,7 @@ Read [ShrinkWrap](shrink_wrap.md) and [derive](derive.md) first. These pages ass
 ## A load history in ring files
 
 A dashboard keeps the load history of a PC: the CPU, the memory and the network, for up to 64 series. It uses one file
-per resolution, such as a 1 s tier for an hour and a 1 min tier for a day. A tier is a header followed by a fixed
+per resolution, such as a 1 s tier for an hour and a 1 min tier for a day. A tier is a header followed by a [[fixed]]
 number of record slots. The slot of a sample is `(time / period) % slots`, so one write per sample is enough. Nothing
 grows, and there is no cursor to lose.
 

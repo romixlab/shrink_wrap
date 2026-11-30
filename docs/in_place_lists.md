@@ -48,7 +48,7 @@ builder for each element:
 --8<-- "shrink_wrap/tests/book/in_place_lists.rs:nested"
 ```
 
-`push_with` writes the element as its own serializer would. For an evolvable element, the builder stores its size
+`push_with` writes the element as its own serializer would. For an [[evolvable]] element, the builder stores its size
 around it.
 
 ## When something goes wrong

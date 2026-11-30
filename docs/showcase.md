@@ -6,7 +6,7 @@ level: advanced
 
 The showcase pages are a tour of tricks that make messages small. Each example is real code, and the bytes shown are
 asserted by a test. Read [size assumptions](size_assumptions.md) first, because the pages use the terms `sized`,
-`self_describing` and evolvable.
+`self_describing` and [[evolvable]].
 
 This page covers packing below a byte and numbers of variable length. [Flags and lengths](showcase_flags.md) and
 [borrowing and patching](showcase_borrow.md) follow.
@@ -32,7 +32,7 @@ because they share its byte.
 ## A 7-bit or a 10-bit address
 
 The bit types also work as struct fields, as enum payloads, and in the arguments, returns and properties of an API.
-Next to a one-bit discriminant, they share its byte:
+Next to a one-bit [[discriminant]], they share its byte:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/showcase.rs:i2c"
@@ -73,7 +73,7 @@ integer, such as a `u8` for `U7`, and rejects values that don't fit.
 --8<-- "shrink_wrap/tests/book/showcase.rs:unib"
 ```
 
-Small numbers cost a single nibble. Lengths, indices and discriminants are mostly small. A reader finds the end of
+Small numbers cost a single nibble. Lengths, indices and [[discriminants]] are mostly small. A reader finds the end of
 the number from its continuation bits alone, so the number needs no length. This is also the code of the lengths that
 [the queue of lengths](showcase_flags.md#lengths-at-the-back) keeps at the back of a message.
 
@@ -125,5 +125,5 @@ encoding, so the number costs no more than a plain `UVlq32`:
 ```
 
 The derive rejects `UVlq32Backfill` anywhere but the first field of a struct. It can't be after another field, nested
-in an `Option`, a list, a tuple or an array, or in an enum, whose discriminant comes first. The macro sees one type at
+in an `Option`, a list, a tuple or an array, or in an enum, whose [[discriminant]] comes first. The macro sees one type at
 a time, so it can't check that the struct itself is serialized first.

@@ -6,7 +6,7 @@ level: advanced
 
 A message usually fills its buffer exactly. `shrink_wrap` relies on that, because it keeps the lengths of strings and
 lists at the back of the buffer, as [Types that change](../basic/types_that_change.md) shows. A value that sits in a
-longer buffer breaks this rule. A header at the start of a file and a record at a fixed place in a ring file are two
+longer buffer breaks this rule. A header at the start of a file and a record at a [[fixed]] place in a ring file are two
 examples.
 
 `TailSize<N>` is a field that bounds such a value from the inside. The writer fills it with the number of bytes from
@@ -48,7 +48,7 @@ With the slot, a reader gets these guarantees:
 
 - A buffer longer than the value stops at the end of the value.
 - A buffer that is cut off fails with `Error::OutOfBoundsSplit` instead of giving wrong data.
-- Fields that a newer writer added after the ones you know are skipped, as for any evolvable type.
+- Fields that a newer writer added after the ones you know are skipped, as for any [[evolvable]] type.
 
 ## Values inside values
 
@@ -70,7 +70,7 @@ The first five bytes are the slot of `Outer`: eight bytes follow it. They are `0
 
 - A struct or an enum variant has at most one `TailSize`, as a plain field. It can't be inside an `Option`, a list, a
   tuple or an array.
-- Only evolvable types can have one. A `sized`, `final_structure` or `self_describing` type has no end of its own on
+- Only [[evolvable]] types can have one. A `sized`, `final_structure` or `self_describing` type has no end of its own on
   the wire.
 - Every field before the slot has a size that a reader knows without the back of the buffer (`sized` or
   `self_describing`). A string, a list or an evolvable type there keeps its length at the back, which isn't where the

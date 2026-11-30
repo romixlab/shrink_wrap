@@ -40,7 +40,7 @@ directives.
 
 ## What it saves on the wire
 
-Take a two-bit enum, once evolvable and once `sized`, each followed by a flag in a struct:
+Take a two-bit enum, once [[evolvable]] and once `sized`, each followed by a flag in a struct:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/size_assumptions.rs:types"
@@ -69,7 +69,7 @@ Only one variant of an enum is on the wire, so its size is the [[discriminant]] 
 type of the discriminant is the [`ww_repr`](derive_reference.md#ww_repr-repr-enums-only) argument.
 
 - A `sized` enum needs every variant to take the same number of bits, where a variant without fields takes none. It
-  also needs a discriminant of a fixed size, which excludes `unib32`. Its size class is then the bits of the
+  also needs a discriminant of a [[fixed]] size, which excludes `unib32`. Its size class is then the bits of the
   discriminant plus those of a variant.
 - An enum whose variants differ in size is `self_describing`: the discriminant tells a reader how long the value is.
 
@@ -81,12 +81,12 @@ sized, or pad the variants to one size
 ```
 
 `sized` and `self_describing` give the same bytes, for the type and for whatever contains it. Switching between the
-two therefore doesn't change the wire format.
+two therefore doesn't change the [[wire format]].
 
 ## How the compiler checks it
 
 The derive adds a compile-time assertion that the type's real size class is the one you asked for. When a field makes
-the type evolvable after all, the build fails instead of producing a layout that you didn't ask for.
+the type [[evolvable]] after all, the build fails instead of producing a layout that you didn't ask for.
 
 Your own types count wherever they appear in a field: `Point`, `[Point; 3]`, `(Point, u8)`, `Option<Point>` or
 `Range<Point>`. The macro can't see their size, so it writes a constant expression over their `ELEMENT_SIZE`, which

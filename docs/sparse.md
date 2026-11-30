@@ -45,7 +45,7 @@ each child level. The borrowed and the owned types write the same bytes.
 - Every field is an `Option`. `#[flag]` and `#[default = ..]` don't apply, because any field can be absent, and a
   field added later reads as `None` from older data.
 - `sparse` is an encoding of its own. It excludes `final_structure`, `self_describing`, `sized`, `fixed_layout` and
-  `head_tail`, and it doesn't apply to enums. A `sparse` struct is evolvable.
+  `head_tail`, and it doesn't apply to enums. A `sparse` struct is [[evolvable]].
 - `#[slot = N]` is an integer past the slot of the previous field, below `u32::MAX`.
 
 ## Adding fields later

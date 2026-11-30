@@ -4,7 +4,7 @@ level: advanced
 
 # Showcase: borrowing, recursion and patching
 
-This page shows types that point into a buffer, types that contain themselves, and writing a discriminant after its
+This page shows types that point into a buffer, types that contain themselves, and writing a [[discriminant]] after its
 payload. Read [bits and numbers](showcase.md) first.
 
 ## Lists without copying
@@ -21,7 +21,7 @@ On the owned side, the same field becomes a `Vec<T>`. The [type mapping](derive.
 ## A tail without a length
 
 `TailBytes<'i>` is a byte slice with no length in front of it. It must be the last thing in a message that is
-evolvable already, because then the transport knows the length of the whole message:
+[[evolvable]] already, because then the transport knows the length of the whole message:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/showcase.rs:tail_bytes"

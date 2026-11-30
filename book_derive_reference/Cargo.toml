@@ -1,0 +1,35 @@
+[package]
+name = "book_derive_reference"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The code of the derive reference (docs/derive_reference.md): the page includes its marked sections"
+
+[features]
+default = ["f32", "shrink_wrap", "std"]
+# `defmt::Format` on the types whose directives ask for it
+defmt = ["dep:defmt", "shrink_wrap/defmt"]
+# the `F32` variant of the `cfg` example
+f32 = []
+# the `serde` derives of the `cfg_attr` example
+serde = ["shrink_wrap/serde"]
+# the derive of the example whose type crate keeps shrink_wrap optional
+shrink_wrap = []
+# the owned types of the examples that gate them on `std`
+std = ["shrink_wrap/std"]
+# the `U128` variant of the `cfg` example
+u128 = []
+
+[dependencies]
+defmt = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde = { workspace = true, features = ["std"] }
+shrink_wrap.workspace = true
+
+[lints]
+workspace = true

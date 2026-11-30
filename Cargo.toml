@@ -1,6 +1,12 @@
 [workspace]
 resolver = "3"
-members = ["book_outputs", "shrink_wrap", "shrink_wrap_derive", "size_bench"]
+members = [
+    "book_derive_reference",
+    "book_outputs",
+    "shrink_wrap",
+    "shrink_wrap_derive",
+    "size_bench",
+]
 # cargo-fuzz targets and the bare-metal images, each a workspace of its own (nightly)
 exclude = ["fuzz", "size_bench/fw"]
 
@@ -13,6 +19,7 @@ license = "MIT"
 
 [workspace.dependencies]
 book_outputs = { path = "./book_outputs" }
+shrink_wrap = { version = "0.2.0", path = "./shrink_wrap", default-features = false }
 shrink_wrap_derive = { version = "0.2.0", path = "./shrink_wrap_derive" }
 
 anyhow = "1"

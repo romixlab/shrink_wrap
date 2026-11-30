@@ -9,7 +9,7 @@ default encoding. The `sparse` directive writes the struct as an [`OptionAnyVec`
 which fields are present, then only those values.
 
 It suits updates that carry any subset of many values. In WireWeaver, the update of an
-[observe request](../advanced/observe_levels.md#on-the-wire) is one, with a slot per resource of a trait level.
+[observe request](../advanced/observe_levels.md#on-the-wire) is one, with a slot per [[resource]] of a [[trait level]].
 
 ## Declaring the fields
 
@@ -38,7 +38,7 @@ The writer picks the header form with the fewest bits for the set of present fie
 [wire format page](wire_format_encodings.md#optionanyvec) describes. A value with nothing present takes no bytes.
 
 A field can have any type, including another `sparse` struct. A tree of levels is then one message, with one slot for
-each child level. The borrowed and the owned types write the same bytes.
+each child level. The [[borrowed]] and the [[owned]] types write the same bytes.
 
 ## Rules, checked at compile time
 
@@ -53,3 +53,5 @@ each child level. The borrowed and the owned types write the same bytes.
 Add fields only after the last slot, as [the evolution rules](../evolution/rules.md#sparse-structs) say. An older
 reader reads the fields that it knows and ignores the others, and a newer reader reads the new ones as `None`. A
 reader with a gap where the data has a value fails with `Error::OptionAnyVecUnknownSlot`, so never fill a gap later.
+
+The next page, [`Series<T>`](series.md), compresses long sequences of values.

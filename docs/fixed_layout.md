@@ -67,7 +67,7 @@ checked view made from a buffer and its length, and one function per field. Thes
 A byte field after bit fields starts on a new byte. In a tuple struct, the constants are named after the index of the
 field, such as `_2_OFFSET`. An enum gets `TAG_LEN`, and per variant its tag, length and field offsets.
 
-These have no [[fixed]] offset:
+These have no fixed offset:
 
 - lists and strings, `MaxLen`, variable-length numbers and `RefBox`;
 - `TailSize`, tuples, ranges and 128-bit numbers;

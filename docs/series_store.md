@@ -4,7 +4,7 @@ level: advanced
 
 # Collecting items on a device
 
-A device that sends items in batches keeps them somewhere until the batch is written. `SeriesStore` is that place.
+A device that sends items in [[batches]] keeps them somewhere until the batch is written. `SeriesStore` is that place.
 It holds room for `N` items as a struct of arrays, one array per leaf field. The `series` derive implements it, next
 to `SeriesColumns`.
 
@@ -42,7 +42,7 @@ The bytes are those of `Series::with_policy`:
 --8<-- "shrink_wrap/tests/book/series.rs:store_write"
 ```
 
-It needs every enum and `Option` in the rows to keep one variant, so that no column starts again. A prefix and a
+It needs every enum and `Option` in the rows to keep one variant, so that no column starts again. A [[prefix]] and a
 number type are examples. Otherwise, and for strings, byte lists and variable-length numbers, it writes nothing and returns
 `false`. You then walk the items as before. The batchers of `ww_stream` do this on their own.
 
@@ -59,9 +59,11 @@ or a `static mut`.
 ```
 
 A value of two words can mix two items in a row that is copied while it is written. The code that shares the cells has
-to find and drop such rows. The observe cells count rows for this, see
+to find and drop such rows. The [[observe cells]] count rows for this, see
 [Sampling in an interrupt](../advanced/observe_cells.md).
 
 All-zero bytes are an empty, valid set of cells. That is why `empty_cells()` can run in a `const fn`, and why the trait
 is `unsafe` to implement. The option is off by default, because a type with a hand-written store inside needs cells of
 its own. Strings, byte lists and opaque fields have none.
+
+The next pages are a showcase of tricks that make messages small, starting with [bits and numbers](showcase.md).

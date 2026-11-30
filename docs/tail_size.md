@@ -6,7 +6,7 @@ level: advanced
 
 A message usually fills its buffer exactly. `shrink_wrap` relies on that, because it keeps the lengths of strings and
 lists at the back of the buffer, as [Types that change](../basic/types_that_change.md) shows. A value that sits in a
-longer buffer breaks this rule. A header at the start of a file and a record at a [[fixed]] place in a ring file are two
+longer buffer breaks this rule. A header at the start of a file and a record at a fixed place in a ring file are two
 examples.
 
 `TailSize<N>` is a field that bounds such a value from the inside. The writer fills it with the number of bytes from
@@ -78,3 +78,5 @@ The first five bytes are the slot of `Outer`: eight bytes follow it. They are `0
 
 The slot, its position and `N` are part of the layout, so add the slot in the first version of a type. The
 [ring file use case](use_cases.md) shows records that rely on it.
+
+The next page, [Strings and lists without an allocator](array_types.md), owns strings and lists in a fixed capacity.

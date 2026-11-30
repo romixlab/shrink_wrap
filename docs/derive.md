@@ -17,7 +17,7 @@ and [new fields](../basic/types_that_change.md). This page covers what those cha
 
 ## Type mapping
 
-The derive makes the owned type by mapping the type of each field of the borrowed one. This is the whole mapping:
+The derive makes the [[owned]] type by mapping the type of each field of the [[borrowed]] one. This is the whole mapping:
 
 | Borrowed type              | Owned equivalent    |
 |----------------------------|---------------------|

@@ -34,7 +34,7 @@ you will ever need. An enum with three or four variants needs `u2`:
 ```
 
 A `sized` enum always takes its declared width. Suppose the enum is really a common default plus a bit of extra
-information. Then `Option<bool>` is smaller on average, because its width isn't [[fixed]]:
+information. Then `Option<bool>` is smaller on average, because its width isn't fixed:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/showcase.rs:option_bool"
@@ -86,3 +86,5 @@ reverse order, like a queue that you read from the back:
 The last byte, `23`, holds two reversed nibbles: the length of `"de"`, written second, and then the length of `"abc"`.
 A reader walks the same queue from the back, so it knows where each string ends. See also
 [the wire format](wire_format.md#the-fifo-of-lengths).
+
+The next page, [borrowing, recursion and patching](showcase_borrow.md), ends the showcase.

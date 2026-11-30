@@ -48,3 +48,5 @@ The `owned` types allocate, which is fine on a daemon.
 !!! note
     The generated code names `BufReader` and similar types unqualified. Put such types in a module of their own with
     `use shrink_wrap::prelude::*;` if the program also imports another `BufReader`.
+
+The [last use case](use_cases_gossip.md) fits small messages under a size cap.

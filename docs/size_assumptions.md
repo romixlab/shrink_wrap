@@ -69,7 +69,7 @@ Only one variant of an enum is on the wire, so its size is the [[discriminant]] 
 type of the discriminant is the [`ww_repr`](derive_reference.md#ww_repr-repr-enums-only) argument.
 
 - A `sized` enum needs every variant to take the same number of bits, where a variant without fields takes none. It
-  also needs a discriminant of a [[fixed]] size, which excludes `unib32`. Its size class is then the bits of the
+  also needs a discriminant of a fixed size, which excludes `unib32`. Its size class is then the bits of the
   discriminant plus those of a variant.
 - An enum whose variants differ in size is `self_describing`: the discriminant tells a reader how long the value is.
 
@@ -92,6 +92,8 @@ Your own types count wherever they appear in a field: `Point`, `[Point; 3]`, `(P
 `Range<Point>`. The macro can't see their size, so it writes a constant expression over their `ELEMENT_SIZE`, which
 the compiler evaluates. An array length can be any constant expression.
 
-`size_bits` is the sum of the bits of the fields themselves. It doesn't count padding, because padding depends on
+`size_bits` is the sum of the bits of the fields themselves. It doesn't count [[padding]], because padding depends on
 where the value starts in the buffer. `struct { a: bool, b: u8 }` is `Sized { size_bits: 9 }` and takes 2 bytes on
 its own. [Traits and `ElementSize`](wire_format.md#traits-and-elementsize) explains how sizes combine.
+
+The next pages turn from the shape of a type to its use in an API. [Generic types and aliases](../advanced/generic_types.md) comes first.

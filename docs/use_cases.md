@@ -15,7 +15,7 @@ Read [ShrinkWrap](shrink_wrap.md) and [derive](derive.md) first. These pages ass
 ## A load history in ring files
 
 A dashboard keeps the load history of a PC: the CPU, the memory and the network, for up to 64 series. It uses one file
-per resolution, such as a 1 s tier for an hour and a 1 min tier for a day. A tier is a header followed by a [[fixed]]
+per resolution, such as a 1 s tier for an hour and a 1 min tier for a day. A tier is a header followed by a fixed
 number of record slots. The slot of a sample is `(time / period) % slots`, so one write per sample is enough. Nothing
 grows, and there is no cursor to lose.
 

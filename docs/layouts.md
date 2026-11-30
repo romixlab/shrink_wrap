@@ -33,3 +33,5 @@ takes:
 ```
 
 The wire bytes don't change. [The derive reference](derive_reference.md#niche-enums-only) has the rules.
+
+[`fixed_layout`](fixed_layout.md), the next page, gives each field of a struct a constant offset, for readers that load a field without parsing what comes before it.

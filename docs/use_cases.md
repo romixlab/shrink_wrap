@@ -56,3 +56,5 @@ and the format gains more:
 
 A header with another magic number, period or slot count means that the file is recreated. The data is telemetry and
 not worth a migration.
+
+[The next use case](use_cases_frames.md) frames messages on a byte stream.

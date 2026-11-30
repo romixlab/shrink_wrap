@@ -111,7 +111,7 @@ checks that every row has the same prefix and number type.
 A prefix that changes mid-batch, as on an autoranging device, restarts the numeric column there. The wire handles
 this, but the store writer doesn't: it rebuilds the whole column item by item and walks it.
 
-The table compares the same numbers both ways on the FOC batch: 21 [[property|properties]] in mA, µ and nV as `i32`, n = 32, two
+The table compares the same numbers both ways on the FOC batch: 21 [[properties]] in mA, µ and nV as `i32`, n = 32, two
 batches, `DeltaPacked`. The code is `examples_mcu/mcu_qemu`'s `qemu-dyn-prefix-quantity`, `-fixed` and `-auto`, and
 `usb_stm32h725ig`'s `dyn_prefix_cycles`, with the H725 warm.
 

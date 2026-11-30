@@ -132,7 +132,7 @@ own.
 **Groups.** A **run** codes a discrete leaf, such as an enum tag or a `bool`. It holds the first value and then the
 changes, laid out as below. A type has a group over a subsequence of items: all of them at the top, fewer inside an
 enum variant or an `Option`. The type's own rule writes the group, recursively. An empty subsequence writes nothing,
-since the reader already knows its size from the [[tag run|tag runs]] above it:
+since the reader already knows its size from the [[tag runs]] above it:
 
 | Type | Group |
 |---|---|

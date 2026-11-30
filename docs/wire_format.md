@@ -85,7 +85,7 @@ for everything that is not `Sized`, which is always correct.
 --8<-- "shrink_wrap/tests/book/wire_format.rs:simple_rd"
 ```
 
-`BufReader` mirrors `BufWriter`: it walks the same slice forward with matching read [[method|methods]]. It can also
+`BufReader` mirrors `BufWriter`: it walks the same slice forward with matching read [[methods]]. It can also
 `split()` off a sub-reader, bounded to exactly the number of bytes that a [[length slot]] gives for a value.
 
 `split()` is also what makes evolution work. A reader bounded to a value's byte range never reads past it, so:
@@ -212,7 +212,7 @@ fn to_ww_bytes<'i>(&self, buf: &'i mut [u8]) -> Result<&'i [u8], Error> {
 
 ## `to_ww_bytes` / `from_ww_bytes`
 
-The traits have default [[method|methods]] that wrap that boilerplate for the top-level value:
+The traits have default [[methods]] that wrap that boilerplate for the top-level value:
 
 ```rust title="sketch: calling to_ww_bytes / from_ww_bytes"
 let mut buf = [0u8; 64];

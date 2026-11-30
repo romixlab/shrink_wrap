@@ -588,7 +588,7 @@ as written:
 --8<-- "book_derive_reference/tests/it/serde_attributes.rs:one_side"
 ```
 
-Both types read and write the same [[shrink_wrap|ShrinkWrap]] bytes; the attributes change nothing on the wire
+Both types read and write the same [[ShrinkWrap]] bytes; the attributes change nothing on the wire
 (`shrink_wrap/tests/one_side_attrs.rs`).
 
 The macro handles two special field types itself. [`TailSize<N>`](tail_size.md) is filled in with the size of the

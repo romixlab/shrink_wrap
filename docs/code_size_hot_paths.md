@@ -4,33 +4,36 @@ level: nomicon
 
 # Hot paths and build settings
 
-What the build itself is worth, apart from any change to `shrink_wrap` or the derive: the compiler flags that
-move the numbers of [Where the bytes went](code_size_bytes.md), the bit I/O trade-off between a firmware built
-for size and one built for speed, and the cargo features that let a firmware leave whole request kinds out.
+This page covers what the build itself is worth, apart from any change to `shrink_wrap` or the derive. It covers
+the compiler flags that move the numbers of [Where the bytes went](code_size_bytes.md). It weighs the bit I/O
+trade-off between a firmware built for size and one built for speed. Last, it shows the cargo features that let a
+firmware leave whole [[request]] kinds out.
 
 ## Build settings
 
-Not `shrink_wrap`'s to fix, but worth more than each code change:
+These settings are not `shrink_wrap`'s to fix, but each is worth more than any single code change:
 
 - **Linker relaxation on RISC-V.** `riscv32i-unknown-none-elf` builds without it, so every call that is not
   inlined is `auipc` + `jalr`, 8 bytes. With `-C target-feature=+relax` the linker turns them into `jal` (4 bytes)
   or `c.jal` (2 bytes): `busgen` 9000 → 8114, `busgen_hand` 5762 → 5152. Add it to the `rustflags` of any RISC-V
   firmware that is short of space.
-- **A byte-wise `memcpy`, for very small targets only** (SW-39): a measurement and advice, nothing in
+- **A byte-wise `memcpy`, for very small targets only** (SW-39), is a measurement and advice: nothing in
   `shrink_wrap` depends on it or asks for it. The `memcpy` of `compiler_builtins` is 338 bytes on RV32IC (316 on
-  Cortex-M0), word-wise with alignment handling. It is linked as soon as a value of more than a few words is
-  moved, which a request or reply enum is, and an encoder's value is; `-Zbuild-std-features=optimize_for_size`
-  does not change it. A firmware can define its own, a byte at a time: 22 bytes on RV32IC and Cortex-M0, 36 on
-  RV32I. Its symbol wins over the weak one of `compiler_builtins`. Only worth it where 300 bytes decide whether the
-  firmware fits (the 8 KB softcore above), and only with the downsides in mind:
+  Cortex-M0), word-wise with alignment handling. The linker pulls it in as soon as code moves a value of more than a
+  few words. A [[request]] or reply enum is such a value, and so is an encoder's value.
+  `-Zbuild-std-features=optimize_for_size` does not change it.
+
+  A firmware can define its own, a byte at a time: 22 bytes on RV32IC and Cortex-M0, 36 on RV32I. Its symbol wins
+  over the weak one of `compiler_builtins`. It is worth it only where 300 bytes decide whether the firmware fits (the
+  8 KB softcore above), and only with the downsides in mind:
 
     - **Speed**: one byte per iteration instead of a word, about four times slower for long copies. Fine for moves
       of a few dozen bytes, not for a firmware that copies buffers.
-    - **It replaces `memcpy` for the whole firmware**, every crate in it: HAL, drivers, buffer copies of the
-      transport, not only `shrink_wrap`'s moves.
-    - **The loop can be turned back into a call of `memcpy`**: LLVM recognizes a byte copy loop and replaces it with
-      `memcpy`, which is then the function itself, an endless recursion. `compiler_builtins` is built with
-      `#![no_builtins]` against this; the code below uses a volatile store. With the nightly of October 2026 LLVM
+    - **It replaces `memcpy` for the whole firmware**, every crate in it: HAL, drivers,
+      buffer copies of the [[transport]], not only `shrink_wrap`'s moves.
+    - **The compiler can turn the loop back into a call of `memcpy`.** LLVM recognizes a byte copy loop and
+      replaces it with `memcpy`. Inside `memcpy`, that call is the function itself: an endless recursion.
+      `compiler_builtins` guards against this with `#![no_builtins]`; the code below uses a volatile store. With the nightly of October 2026 LLVM
       leaves the loop alone without it as well, in `memcpy` and in `__aeabi_memcpy`, but nothing promises that.
       Check the disassembly when changing it.
     - **`memmove`, `memset`, `memcmp` are separate** and stay those of `compiler_builtins` (none of them is linked
@@ -67,9 +70,9 @@ Not `shrink_wrap`'s to fix, but worth more than each code change:
   }
   ```
 
-  `just size-bench --fw-features byte_memcpy` builds the bench with it (`size_bench/fw/rt/src/lib.rs`,
-  off by default, the tables above are without it); every image that copies a value is 300 to 410 bytes smaller,
-  the others do not change:
+  `just size-bench --fw-features byte_memcpy` builds the bench with it (`size_bench/fw/rt/src/lib.rs`, off by
+  default; the tables above are without it). Every image that copies a value is 300 to 410 bytes smaller, and the
+  others do not change:
 
   | case | types | rv32i | rv32ic | rv32ic-relax | thumbv6m |
   | --- | --- | ---: | ---: | ---: | ---: |
@@ -83,14 +86,15 @@ Not `shrink_wrap`'s to fix, but worth more than each code change:
   | `rw_de`, `struct_de`, `vec_de`, `bits_de`, .. | | unchanged | | | |
 
   The other `_ser` cases lose the same 412 / 324 / 318 / 304 bytes. With both settings the derived `busgen` codec
-  is 7848 bytes on RV32IC (evolvable) and 7030 (final), the hand-written one 4834.
+  is 7848 bytes on RV32IC ([[evolvable]]) and 7030 (final), the hand-written one 4834.
 
 ## Hot paths at opt-level z
 
 A firmware built for size (`opt-level = "z"`) and one built for speed (`3`) want different things from the bit
-writer and reader that `Series` columns, `UN` fields and the length nibbles go through: inlined into the few
-functions that write and read bits, they are faster; out of line, smaller. `shrink_wrap` doesn't force either by
-default (SW-70). The small private helpers (`push_bits`, `put_in_word`, `take_in_word`, the big-endian word loads and
+writer and reader. `Series` columns, `UN` fields and the length nibbles all go through them. Inlined into the few
+functions that write and read bits, they are faster; out of line, they are smaller.
+
+`shrink_wrap` doesn't force either by default (SW-70). The small private helpers (`push_bits`, `put_in_word`, `take_in_word`, the big-endian word loads and
 stores, masks) are plain `#[inline]` hints, which `opt-level = 3` follows and `z` mostly doesn't. Two cargo features
 of `shrink_wrap` change that:
 
@@ -101,9 +105,9 @@ of `shrink_wrap` change that:
 | `optimize-speed` | the bit primitives (`put_bits`, `put_block`, `put_low_bits`, `take_bits`, `read_un32`, ..) and the numeric `Series` loops are `#[optimize(speed)]`; the helpers stay hints, or forced with `fast-io` too | Rust 1.101 or nightly |
 
 `std` turns `fast-io` on, so hosts get the fast paths without asking. A firmware has no `std` and opts in by naming
-the feature on its own `shrink_wrap` dependency; cargo unifies features, so any crate in the build that turns one on
-turns it on for all of them, which only costs size, never correctness. `optimize-speed` on a stable compiler older than
-1.101 is ignored with a build warning, so `--all-features` still builds there.
+the feature on its own `shrink_wrap` dependency. Cargo unifies features, so any crate in the build that turns one on
+turns it on for all of them. That only costs size, never correctness. A stable compiler older than 1.101 ignores
+`optimize-speed` with a build warning, so `--all-features` still builds there.
 
 ```toml
 # Cargo.toml of a firmware built with opt-level = "z" that encodes series in a hot path
@@ -112,19 +116,23 @@ shrink_wrap = { version = "0.2", default-features = false, features = ["fast-io"
 ```
 
 The constructors are out of line by default because a firmware makes readers and writers in dozens of per-type
-copies (`dispatch::des::<T>`, `to_ww_bytes`, ..): inlined, each is about 20 bytes of stores, a call about 8 (SW-74,
-Portwright −968 B). The price is at `opt-level = 3`, in a function that makes a reader or writer and uses it in a tight
-loop: its address goes to `new`, so LLVM no longer keeps its fields in registers (64 nibbles read in 983 instructions
-before, 2189 after; `fast-io` gives 983 back). Readers and writers passed to a decoder or encoder
-by `&mut` are in memory either way. Numbers in [the flash budget](../articles/flash_budget.md#sw-74-reader-and-writer-plumbing).
+copies (`dispatch::des::<T>`, `to_ww_bytes`, ..). Inlined, each is about 20 bytes of stores; a call is about 8
+(SW-74, Portwright −968 B).
 
-What stays forced in every mode: the one-line wrappers (`read_u16` and the other integer reads and writes, the
-`_latch` methods, the trait defaults the derive calls), which cost nothing in size inlined and a call each when not,
-and the per-item paths of `Series` stores and observe cells, which run in interrupts: as hints at `z` a row capture
-of the FOC bench went from 266 to 1456 instructions and its stack from 144 to 416 bytes.
+The price shows at `opt-level = 3`, in a function that makes a reader or writer and uses it in a tight loop. Its
+address goes to `new`, so LLVM no longer keeps its fields in registers. Reading 64 nibbles took 983 instructions
+before and 2189 after; `fast-io` gives the 983 back. Readers and writers passed to a decoder or encoder by `&mut` are
+in memory either way. [The flash budget](../articles/flash_budget.md#sw-74-reader-and-writer-plumbing) has the
+numbers.
 
-Measured on 3 Nov 2026, thumbv6m (Cortex-M0+) for flash, instructions on a Cortex-M3 under QEMU (`qemu_icount`),
-against the same commit before SW-70; flash from builds of the same checkout path (panic locations carry it):
+Some paths stay forced in every mode. The one-line wrappers stay forced: `read_u16` and the other integer reads and
+writes, the `_latch` methods, and the trait defaults the derive calls. Inlined, they cost nothing in size; out of
+line, they cost a call each. The per-item paths of `Series` stores and [[observe cells]] stay forced too, because they
+run in interrupts. As hints at `z`, a row capture of the FOC bench went from 266 to 1456 instructions, and its stack
+from 144 to 416 bytes.
+
+The table compares against the same commit before SW-70. Flash comes from thumbv6m (Cortex-M0+) builds of the same
+checkout path, because panic locations carry the path. Instructions come from a Cortex-M3 under QEMU (`qemu_icount`):
 
 | | none | `"inline"` | `"optimize"` |
 | --- | ---: | ---: | ---: |
@@ -135,9 +143,9 @@ against the same commit before SW-70; flash from builds of the same checkout pat
 | hot benches, `fw-z`: FOC batch encode, encode from a store, `Series` encode, bit I/O, shared clock | +12, +22, +6, +12, +5.5 % | ±0 | −1.3 .. −2.8 % |
 | struct encode / decode, interrupt-side row capture | ±0 | ±0 | ±0 |
 
-At `fw-3` all three give the same instructions. So: the default saves about 0.75 KB in a firmware built for size and
-makes its task-side encoding of series and bit fields 5-22 % slower; `"inline"` is the code from before; on nightly,
-`"optimize"` is faster than before for 0.2 KB.
+At `fw-3` all three give the same instructions. The default saves about 0.75 KB in a firmware built for size, and
+makes its task-side encoding of series and bit fields 5-22 % slower. `"inline"` is the code from before SW-70. On
+nightly, `"optimize"` is faster than before for 0.2 KB.
 
 ## Feature flags
 
@@ -146,40 +154,42 @@ The options that were on the table, and why none became a cargo feature:
 | idea | verdict |
 | --- | --- |
 | decode-only / encode-only | nothing to do: unused code is not linked (6.0 KB and 3.7 KB of the 9.0 KB) |
-| no `u4` / nibble / varint support | nothing to do for the types (`UNib32`, `UVlq32`, `Nibble` are linked only when used); the nibble code of the length FIFO is linked only for types with lengths (step 4) |
+| no `u4` / nibble / varint support | nothing to do for the types (`UNib32`, `UVlq32`, `Nibble` are linked only when used); the nibble code of the FIFO of lengths is linked only for types with lengths (step 4) |
 | no evolution support | exists per type as `sized` / `final_structure` (0.9 to 1.0 KB here). As a cargo feature it would change the wire format of every type at once, and cargo unifies features across a build: one crate in the tree turning it on would silently change the bytes of all the others |
-| fixed-size-only mode, no length FIFO | done without a flag (step 4): decided per type at compile time |
+| fixed-size-only mode, no FIFO of lengths | done without a flag (step 4): decided per type at compile time |
 | cheaper errors | done (step 2), for everybody |
 | `#[inline(never)]` shared helpers, non-generic paths | done for the integer reads and writes (steps 2 and 3), and, not generic, for lists of plain numbers (SW-70: one `write_plain_list` / `skip_plain_list` for every `RefVec<u8>`, `RefVec<u32>`, ..) |
 | speed of the bit paths in a size build | a `--cfg`, not a feature, see [Hot paths at opt-level z](#hot-paths-at-opt-level-z) |
 
 Those are features of `shrink_wrap`, where a feature would change bytes. One level up, `ww_client_server` has two,
-because they only remove request kinds and keep every byte: see the next section.
+because they only remove [[request]] kinds and keep every byte: see the next section.
 
-## Request kinds a firmware leaves out: `multi` and `streams`
+## Leaving request kinds out: `multi` and `streams` { #request-kinds-a-firmware-leaves-out-multi-and-streams }
 
 `ww_client_server` (SRV-60) has two cargo features, both on with `std` and off in a firmware that depends on it with
 `default-features = false`:
 
-- `multi`: `RequestKind::MultiCall`, `MultiRead`, `MultiWrite`, with `MultiIndex` and `MultiArgs`. A server generated
+- `multi`: `RequestKind::MultiCall`, `MultiRead`, `MultiWrite`, with `MultiIndex` and `MultiArgs`. A [[server]] generated
   with `multi_req = true` needs it ([Multi requests](../api/multi_requests.md)).
-- `streams`: counted and reliable streams and credit sinks. That is `RequestKind::SinkWrite`, `EventKind::StreamItem`
-  and the `Ack` / `Resend` / `Query` sideband, with their cursors, codecs and 64-bit positions; `ww_stream` has a
-  `streams` feature for its side (tx, rx, sink, codec). Plain streams, `StreamOpen`, observe and introspection stay
-  in every build ([Stream delivery](../nomicon/stream_loss.md)).
+- `streams`: counted and [[reliable stream|reliable streams]] and [[credit sink|credit sinks]]. That is
+  `RequestKind::SinkWrite`, `EventKind::StreamItem` and the `Ack` / `Resend` / `Query` [[sideband]], with their
+  cursors, codecs and 64-bit positions. `ww_stream` has a `streams` feature for its side (tx, rx, [[sink]], codec).
+  Plain [[stream|streams]], `StreamOpen`, [[observe]] and [[introspection]] stay in every build ([Stream delivery](../nomicon/stream_loss.md)).
 
 Every server decodes `Request` with one generated function, so before these features every firmware linked the
-decoders of all request kinds, used or not. The discriminants are written out in the enums, so a build without a
-feature numbers the rest the same, and a left-out kind reads as `#[future_version] Unknown(d)` (the derive treats a
-`#[cfg]`'d-out variant as unknown, see
-[`#[cfg(..)]` on enum variants](derive_reference.md#cfg-on-enum-variants)). The generated server answers it with `OperationNotSupported` at site
-`err_seq::REQUEST_KIND_UNKNOWN` (61), a sideband message that is `Unknown` the same at the stream's `KIND_NOT_TAKEN`.
+decoders of all [[request]] kinds, used or not. The enums write their [[discriminants]] out, so a build without a
+feature numbers the rest the same. A left-out kind reads as `#[future_version] Unknown(d)`: the derive treats a
+`#[cfg]`'d-out variant as unknown (see
+[`#[cfg(..)]` on enum variants](derive_reference.md#cfg-on-enum-variants)). The generated server answers it with
+`OperationNotSupported` at site `err_seq::REQUEST_KIND_UNKNOWN` (61). A sideband message that is `Unknown` gets the
+same answer at the stream's `KIND_NOT_TAKEN`.
+
 A server generated with `multi_req = true` or with a counted or reliable stream or credit sink stops with a
 `compile_error!` that names the feature to turn on. `tests/conformance` has the bytes of such requests (the
 `client_server.request.multi_read` case is the same bytes as before) and `tests/lean_server` checks that a server
 built without the features refuses them.
 
-Measured 13 Nov 2026, sync servers, master `7a525390e` (before) against this change.
+The numbers below come from sync servers, with master `7a525390e` as the before.
 
 Flash, the whole image (vector table, text, rodata and data), Cortex-M0+ (`thumbv6m-none-eabi`),
 `just flash-budget --modes sync`, bytes:
@@ -190,15 +200,19 @@ Flash, the whole image (vector table, text, rodata and data), Cortex-M0+ (`thumb
 | 8 resources, two of each kind (`BaseOnly`) | 17026 | 15266 | −1760 | 22702 | 20434 | −2268 |
 | 4 observed properties | 29074 | 27658 | −1416 | 40574 | 38362 | −2212 |
 
-What each resource adds stays about the same (at `fw-z` a call 52 → 55 B, a property 112 → 107 B, a stream
+What each [[resource]] adds stays about the same (at `fw-z` a call 52 → 55 B, a [[property]] 112 → 107 B, a stream
 165 → 148 B). On the Cortex-M7 (`thumbv7em-none-eabihf`), the `stm32h725ig-dispatch-cycles` firmware of
 `usb_stm32h725ig` is 27796 → 26148 B (−1648) in its release profile (fat LTO, `opt-level = "z"`) and 35920 → 33572 B
 (−2348) at `opt-level = 3`.
 
-Where the floor's bytes went, by `just flash-attribute` at `fw-z`: the `MultiIndex` decoder (216 B), the
-`MultiArgs` decoder (154 B), about 60 B of branches for `Result` replies inside a multi reply, the `StreamSideband`
-decoder (244 B, 36 B after) with two `UVlq64` readers (102 and 88 B, one of 28 B after), `StreamCursor` (46 B) and
-`StreamCodecs` (24 B). The code under the dispatcher went from 1932 to 1314 B, all code from 12306 to 10740 B.
+`just flash-attribute` at `fw-z` shows where the floor's bytes went:
+
+- the `MultiIndex` decoder (216 B) and the `MultiArgs` decoder (154 B);
+- about 60 B of branches for `Result` replies inside a multi reply;
+- the `StreamSideband` decoder (244 B, 36 B after) with two `UVlq64` readers (102 and 88 B, one of 28 B after);
+- `StreamCursor` (46 B) and `StreamCodecs` (24 B).
+
+The code under the [[dispatcher]] went from 1932 to 1314 B, all code from 12306 to 10740 B.
 
 Instructions per request, Cortex-M3 under QEMU (`lm3s6965evb`, `qemu_icount`), `just dispatch-budget`, warm:
 
@@ -231,10 +245,10 @@ At `opt-level = "z"` a request costs about 12 % fewer instructions and 8 % fewer
 is one function that the size build doesn't split, and it got smaller and simpler. At `opt-level = 3` it is under
 1 % either way. The replies are the same bytes, with the same hashes, before and after.
 
-Observe stays in every build. A server that observes nothing already links little of it (`Observe { cfg }` is a
-`RefBox`, decoded only by code that reads it, SRV-54). Compiled out for a trial with the same settings, it saved
-96 B at the floor and 100 B with `BaseOnly` at `fw-z` (272 and 192 B at `fw-3`), under 1 %, and most firmware
-observes something.
+Observe stays in every build. A server that observes nothing already links little of it: `Observe { cfg }` is a
+`RefBox`, and only code that reads it decodes it (SRV-54). A trial build compiled it out with the same settings. That
+saved 96 B at the floor and 100 B with `BaseOnly` at `fw-z` (272 and 192 B at `fw-3`), under 1 %. Most firmware
+observes something anyway.
 
 ## Where to go next
 

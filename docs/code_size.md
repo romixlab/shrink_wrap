@@ -4,28 +4,30 @@ level: nomicon
 
 # Code size on small CPUs
 
-How much code `shrink_wrap` costs on a CPU with a few kilobytes of memory, where the bytes go, what was changed
-because of it and what is left. Measured in October 2026 for a softcore firmware with 8 KB of RAM for code, data and
-stack (the QERV RISC-V of fpga_tools' `busgen`). Its request/reply codec was hand-written because the derived one did
-not fit; since fpga_tools 0.9.0 (BUS-12) the firmware runs on `head_tail` views and variant writers (SW-52, SW-53,
-SW-54), and no hand-written codec is left.
+This page measures how much code `shrink_wrap` costs on a CPU with a few kilobytes of memory. It shows where the
+bytes go, what changed because of them and what is left. The firmware under test is a softcore firmware with 8 KB of
+RAM for code, data and stack: the QERV RISC-V of fpga_tools' `busgen`. That firmware once had a hand-written
+[[request]]/reply codec, because the derived one did not fit. From fpga_tools 0.9.0 (BUS-12) on, it runs on
+`head_tail` views and variant writers (SW-52, SW-53, SW-54), and no hand-written codec is left.
 
 Summary:
 
-- The derived codec of that firmware went from 11.3 KB to 9.0 KB on RV32IC (15.1 → 12.5 KB on RV32I, 9.3 → 7.3 KB
-  on Cortex-M0) with five changes that keep the wire format as it is. With `sized` / `final_structure` types and
-  linker relaxation it is 7.3 KB. The same codec written by hand is 5.2 to 5.8 KB.
-- Half of what was saved came from one thing: plain fields are no longer checked for an error one by one.
-- An encoder whose types have no lists, strings or nested evolvable types does not link the code for lengths at
-  all: a struct of eight fields is 964 bytes on RV32IC instead of 1476 (1934 before any of this).
-- No cargo feature was needed, and none is proposed: what a firmware does not call is not linked, and a feature
-  that changes the wire format would be a trap (see [Feature flags](code_size_hot_paths.md#feature-flags)).
-- A build setting found on the way is worth more than any of the code changes on RISC-V: linker relaxation was off,
-  [`-C target-feature=+relax`](code_size_hot_paths.md#build-settings) saves 9 to 11 % for any firmware, hand-written ones too.
+- Five changes shrank the derived codec of that firmware from 11.3 KB to 9.0 KB on RV32IC. All five keep the
+  [[wire format]] as it is. On RV32I it went from 15.1 to 12.5 KB, on Cortex-M0 from 9.3 to 7.3 KB. With `sized` /
+  `final_structure` types and linker relaxation it is 7.3 KB. The same codec written by hand is 5.2 to 5.8 KB.
+- Half of the savings came from one change: the code no longer checks plain fields for an error one by one.
+- An encoder whose types have no lists, strings or nested [[evolvable]] types does not link the code for lengths at
+  all. A struct of eight fields then takes 964 bytes on RV32IC instead of 1476, and 1934 before any of these changes.
+- The changes need no cargo feature, and this page proposes none. The linker leaves out what a firmware does not
+  call, and a feature that changes the wire format would be a trap (see
+  [Feature flags](code_size_hot_paths.md#feature-flags)).
+- On RISC-V, one build setting is worth more than any of the code changes. Linker relaxation was off, and
+  [`-C target-feature=+relax`](code_size_hot_paths.md#build-settings) saves 9 to 11 % for any firmware, hand-written
+  ones too.
 
 ## The bench
 
-`just size-bench` (the `size_bench` crate) builds one bare firmware image per test case
+`just size-bench` (the `size_bench` crate) builds one bare [[firmware image]] per test case
 from `size_bench/fw` and prints `.text` + `.rodata` in bytes. `just size-bench -c busgen -t rv32ic -s 30`
 prints the 30 largest symbols of an image instead.
 
@@ -41,17 +43,17 @@ The build profile is the one of the softcore firmware: nightly, `build-std = ["c
 | `thumbv7em` | `thumbv7em-none-eabihf` | Cortex-M4F / M7 (Thumb-2), for comparison with larger MCUs |
 
 Every case is a `run(rx, tx)` that decodes from one buffer and encodes into another. Inputs and outputs go through
-`core::hint::black_box`, so nothing is computed at compile time and every decoded field counts as used. The images
-are measured, not run.
+`core::hint::black_box`, so the compiler computes nothing ahead of time and every decoded field counts as used. The bench
+measures the images and never runs them.
 
 | case | what it holds |
 | --- | --- |
 | `empty` | no `shrink_wrap` code: 38 bytes on RV32IC, the floor of every other case |
-| `rw_de`, `rw_ser` | `BufReader` / `BufWriter` alone: a `u8`, a `bool`, a `u16`, a `u32` (`rw_ser` ends with `finish_no_lens()` since step 4) |
+| `rw_de`, `rw_ser` | `BufReader` / `BufWriter` alone: a `u8`, a `bool`, a `u16`, a `u32` (`rw_ser` ends with `finish_no_lens()` after step 4) |
 | `struct_de`, `struct_ser` | a struct of eight integers and flags (`Wave`) |
 | `enum_de`, `enum_ser` | an enum of five small variants |
 | `vec_de`, `vec_ser` | a struct with a `u16` and a `RefVec<u16>`, the list walked after decoding |
-| `bits_de`, `bits_ser` | a bit-packed struct: `U3`, `bool`, `U4`, `U12`, `I10`, `U20`, `U5`, `u8` (`Sample`, since SW-38) |
+| `bits_de`, `bits_ser` | a bit-packed struct: `U3`, `bool`, `U4`, `U12`, `I10`, `U20`, `U5`, `u8` (`Sample`, SW-38) |
 | `option_de`, `option_ser` | a struct of ten fields, two of them `Option` |
 | `busgen_de` | the softcore firmware's receive side: `Request` (18 variants, lists of structs and of `u16`, nested structs, an `Option<Wave>`) decoded and acted on |
 | `busgen_ser` | its transmit side: one of the nine `Reply` variants encoded |
@@ -62,11 +64,11 @@ are measured, not run.
 `reply` needs the WireWeaver framework, so it lives there: `just size-bench-reply` in the wire_weaver repository
 builds its image with the same runner (the `size_bench` library) and `size_bench_rt`.
 
-The cases with derived types are built twice: `evolvable` (the default, every type `Unsized`) and `final` (`sized`
+The bench builds the cases with derived types twice: `evolvable` (the default, every type `Unsized`) and `final` (`sized`
 where the fields allow it, else `final_structure`). The two differ only where a type is nested in another, so the
 small cases give the same number for both.
 
-`busgen_hand` is the yardstick, not `empty`: the handler that acts on a request, the enum values it builds and the
+`busgen_hand` is the yardstick, not `empty`. The [[handler]] that acts on a [[request]], the enum values it builds and the
 bench's own `black_box` calls are in both `busgen` and `busgen_hand`. What the two differ by is the codec.
 
 ## Results
@@ -108,11 +110,12 @@ All cases after the changes:
 | `busgen` | final | 11148 | 8062 | 7296 | 6512 |
 | `busgen_hand` | | 7824 | 5762 | 5152 | 4408 |
 
-`vec_de`, `busgen_de` and `busgen` are 50 to 140 bytes larger since SW-37, which is not in these tables: see
+These tables leave out SW-37, which makes `vec_de`, `busgen_de` and `busgen` 50 to 140 bytes larger: see
 [Lists of plain numbers](code_size_bytes.md#lists-of-plain-numbers-time-for-bytes).
 
-Read as: on RV32IC the derived codec is now 1.55 times the hand-written one with evolvable types and 1.4 times with
-final ones (it was 1.95 and 1.8 times), and Cortex-M0 code is about 20 % smaller than RV32IC for the same source.
+With [[evolvable]] types, the derived codec on RV32IC is 1.55 times the size of the hand-written one. With final
+types it is 1.4 times. Before the changes it was 1.95 and 1.8 times. Cortex-M0 code is about 20 % smaller than RV32IC
+code for the same source.
 
 <figure class="vz-figure" markdown="0">
 --8<-- "docs/generated/code_size/flash_bars.svg"
@@ -120,7 +123,7 @@ final ones (it was 1.95 and 1.8 times), and Cortex-M0 code is about 20 % smaller
 RISC-V with the C extension, after the changes below.</figcaption>
 </figure>
 
-The encoders, before and after steps 4 and 5 alone (the length FIFO, SW-36; the decoders did not change):
+The encoders, before and after steps 4 and 5 alone (the [[FIFO of lengths]], SW-36; the decoders did not change):
 
 | case | types | rv32i | rv32ic | rv32ic-relax | thumbv6m |
 | --- | --- | ---: | ---: | ---: | ---: |

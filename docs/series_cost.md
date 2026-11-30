@@ -75,7 +75,7 @@ if !write_store_series::<Ampere, _, 32>(&mut wr, &store, 0..32, &DeltaPacked)? {
 }
 ```
 
-The next batch is one level of the field-oriented control (FOC) loop in the motor demo. It has 21 quantities and the
+The next batch is one level of the FOC loop in the motor demo. It has 21 quantities and the
 clock at n = 32, written as 21 times `Series<T>` and one `Series<Second>`. The code is `examples_mcu/mcu_qemu`'s
 `qemu-store-columns` and `usb_stm32h725ig`'s `shared_clock_cycles`.
 
@@ -111,7 +111,7 @@ checks that every row has the same prefix and number type.
 A prefix that changes mid-batch, as on an autoranging device, restarts the numeric column there. The wire handles
 this, but the store writer doesn't: it rebuilds the whole column item by item and walks it.
 
-The table compares the same numbers both ways on the FOC batch: 21 properties in mA, µ and nV as `i32`, n = 32, two
+The table compares the same numbers both ways on the FOC batch: 21 [[properties]] in mA, µ and nV as `i32`, n = 32, two
 batches, `DeltaPacked`. The code is `examples_mcu/mcu_qemu`'s `qemu-dyn-prefix-quantity`, `-fixed` and `-auto`, and
 `usb_stm32h725ig`'s `dyn_prefix_cycles`, with the H725 warm.
 
@@ -124,7 +124,7 @@ batches, `DeltaPacked`. The code is `examples_mcu/mcu_qemu`'s `qemu-dyn-prefix-q
 | clock: `Series<Second>`, store     | 37              | 3 124 / 1 583                     | 3 552 / 1 739               |
 | clock: `Series<DeviceMicros<u32>>` | 36              | 2 426 / 1 098                     | 2 978 / 1 100               |
 
-The batchers and observe cells of `ww_stream` write a level from the store. There a prefix per item costs about 21
+The batchers and [[observe cells]] of `ww_stream` write a level from the store. There a prefix per item costs about 21
 instructions per item on the M3 at `z` (14 at `3`). On the H725 it costs 18 cycles per item at `z` (21 at `3`), which
 is 19 % more cycles at `z` and 57 % more at `3`.
 

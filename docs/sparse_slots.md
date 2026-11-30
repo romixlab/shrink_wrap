@@ -106,6 +106,6 @@ never present, never for slots that a newer version might fill.
 
 `EitherAnyVec` is a list of values that are each one of two types. Every slot is present, and the number of slots
 isn't stored. A reply to [multiple requests](../api/multi_requests.md#the-reply-an-eitheranyvec-of-results) uses it,
-with an error or a value for each request.
+with an error or a value for each [[request]].
 
 The next page, [Fixed and sparse layouts](layouts.md), changes how a whole type is laid out.

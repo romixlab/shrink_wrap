@@ -9,7 +9,7 @@ a [[wire format]] of its own, made for the smallest reader on a microcontroller.
 
 A value has two parts:
 
-- The **head** has a length that is known at compile time. It holds every fixed-width field at a constant offset.
+- The **[[head]]** has a length that is known at compile time. It holds every fixed-width field at a constant offset.
   For each variable field it holds what is fixed about it. That is the count of a list or a string, or the presence
   bit of an `Option` or a `Result`.
 - The **tail** follows the head and holds the variable parts in the order of the fields. Those are list items,
@@ -55,7 +55,7 @@ can't be a field of an ordinary type, or an argument of a WireWeaver API.
 ## Reading without building the value
 
 Firmware that only needs a few fields can read them in place. `view` checks the lengths and walks the tail once, then
-gives a view whose methods read each field at its offset when you call them:
+gives a view whose [[methods]] read each field at its offset when you call them:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/layouts.rs:view"
@@ -74,11 +74,11 @@ tag as an unknown one. One protocol enum can then serve [[firmware images]] that
 
 ## C readers and code size
 
-`write_c_ht` prints a C reader of a type: the constants of the head, and a checked view that walks the tail.
+`write_c_ht` prints a C reader of a type: the constants of the [[head]], and a checked view that walks the tail.
 `shrink_wrap::head_tail::write_c_header` writes a whole header file, see
 [generated readers in C](../advanced/c_readers.md).
 
-On a Cortex-M0, the codec of one protocol's request and reply enums takes 4,590 bytes through values. Through views
+On a Cortex-M0, the codec of one protocol's [[request]] and reply enums takes 4,590 bytes through values. Through views
 and writers it takes 3,894 bytes. A hand-written codec takes 4,408, and the derived `shrink_wrap` one 6,652.
 [The code size page](code_size_bytes.md#head-and-tail) has the measurements.
 

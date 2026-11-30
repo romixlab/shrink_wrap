@@ -10,7 +10,7 @@ counters and timestamps, the result is three to eight times smaller than a plain
 read without copying, and works without `std` and without an allocator.
 
 You use a `Series` where you would use a list: as a field, a [[property]], a [[method]] argument or a [[stream]] item. A stream
-can also batch many samples into one `Series` for you, see [Batching](../advanced/batched_streams.md).
+can also [[batch]] many samples into one `Series` for you, see [Batching](../advanced/batched_streams.md).
 
 ## A list of numbers
 

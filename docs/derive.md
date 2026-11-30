@@ -95,7 +95,7 @@ Everything a struct with named fields can do works the same way: size assumption
   are `_0`, `_1`, and so on.
 - [`#[flag]`](showcase_flags.md#moving-a-flag-next-to-other-small-fields) needs named fields, because it pairs a flag with its
   field by name.
-- Dynamic clients show the fields without names. Python shows a tuple struct as a tuple, a struct of one field as
+- Dynamic [[clients]] show the fields without names. Python shows a tuple struct as a tuple, a struct of one field as
   its value, and a unit struct as `None`.
 
 ## Enum variants from a newer version

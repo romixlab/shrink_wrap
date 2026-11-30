@@ -5,7 +5,7 @@ level: advanced
 # Use case: small messages under a size cap
 
 A mesh of PCs announces the state of each one to the others in gossip messages. The transport caps a message at 4
-KiB. The messages were JSON. A test on 67 live events compared JSON, [[ShrinkWrap]] and deflate compression on three
+KiB. The messages were JSON. A test on 67 live [[events]] compared JSON, [[ShrinkWrap]] and deflate compression on three
 kinds of messages. The table shows the average bytes per message:
 
 | Message  | JSON | JSON and deflate | ShrinkWrap | ShrinkWrap and deflate |

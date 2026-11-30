@@ -44,7 +44,7 @@ The bytes are those of `Series::with_policy`:
 
 It needs every enum and `Option` in the rows to keep one variant, so that no column starts again. A [[prefix]] and a
 number type are examples. Otherwise, and for strings, byte lists and variable-length numbers, it writes nothing and returns
-`false`. You then walk the items as before. The batchers of `ww_stream` do this on their own.
+`false`. You then walk the items as before. The [[batchers]] of `ww_stream` do this on their own.
 
 [What a series costs](series_cost.md) shows how much CPU this saves.
 

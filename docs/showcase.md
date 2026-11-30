@@ -77,7 +77,7 @@ Small numbers cost a single nibble. Lengths, indices and [[discriminants]] are m
 the number from its continuation bits alone, so the number needs no length. The
 [queue of lengths](showcase_flags.md#lengths-at-the-back) at the back of a message uses the same code.
 
-`INib32` is the signed twin. It maps the number to an unsigned one in the order 0, -1, 1, -2, 2.
+`INib32` is the signed twin. It maps the number to an unsigned one in the order 0, -1, 1, -2, 2, and so on.
 So small negative numbers cost as little as small positive ones:
 
 ```rust

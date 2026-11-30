@@ -4,7 +4,7 @@ level: advanced
 
 # Use case: request and reply frames
 
-A stream has no message boundaries. This use case frames one request and one reply per stream. The payload is JSON that
+A stream has no message boundaries. This use case frames one [[request]] and one reply per stream. The payload is JSON that
 the daemon never looks into, so [[ShrinkWrap]] only writes the envelope:
 
 ```rust

@@ -601,6 +601,7 @@ Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
   payloads under a 4 KiB cap (schema choice vs compression), and where SW-28 compression wrappers would pay (time
   series). `tests/use_cases.rs` asserts every size and byte sequence quoted.
 - Docs: product names written WireWeaver and ShrinkWrap in prose.
+- The derive reference includes tested code (`book_derive_reference`); its `cfg_attr` and `validate` examples are fixed.
 
 ## [0.1.2] - 2026-01-07 #2
 

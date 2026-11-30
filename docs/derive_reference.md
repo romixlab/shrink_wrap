@@ -45,18 +45,7 @@ generate a borrowed type for it otherwise. A type that is borrowed anyway uses `
 `cfg` predicate:
 
 ```rust
-// Ambiguous type: `borrowed` is what makes generation happen at all.
-#[derive_shrink_wrap(borrowed)]
-struct Flags {
-    a: bool,
-    b: bool,
-}
-
-// Implied borrowed type: generated anyway; `borrowed(..)` restricts *when*.
-#[derive_shrink_wrap(borrowed(feature = "defmt"), owned(feature = "std"))]
-struct Name<'i> {
-    value: &'i str,
-}
+--8<-- "book_derive_reference/tests/it/generated_types.rs:borrowed"
 ```
 
 ### `owned`, `owned(<cfg predicate>)`
@@ -66,20 +55,13 @@ struct Name<'i> {
 usually behind a feature:
 
 ```rust
-#[derive_shrink_wrap(owned(feature = "std"), derive(Debug))]
-pub struct FullVersion<'i> {
-    pub crate_id: &'i str,
-}
+--8<-- "book_derive_reference/tests/it/generated_types.rs:owned"
 ```
 
 With `feature = "std"`, this additionally generates
 
 ```rust
-#[cfg(feature = "std")]
-#[derive(Debug)]
-pub struct FullVersionOwned {
-    pub crate_id: String,
-}
+--8<-- "book_derive_reference/tests/it/generated_types.rs:full_version_owned"
 ```
 
 along with `SerializeShrinkWrapOwned` / `DeserializeShrinkWrapOwned` impls that produce and consume the exact same
@@ -97,25 +79,7 @@ to the [[owned]] or the [[borrowed]] type only, for a trait that only makes sens
 an example, which an owned type with a `String` can never implement:
 
 ```rust
-#[derive_shrink_wrap(
-    owned(feature = "std"),
-    derive(Debug, PartialEq),
-    derive_borrowed(Copy, Clone),
-    final_structure
-)]
-struct Version<'i> {
-    pub major: u8,
-    pub minor: u8,
-    pub patch: u8,
-    pub label: Option<&'i str>,
-}
-
-fn borrowed_is_copy() {
-    let v = Version { major: 1, minor: 2, patch: 3, label: None };
-    let v2 = v; // fine, `Version` is `Copy` (via `derive_borrowed`)
-    let _ = v; // still usable
-    let _ = v2;
-}
+--8<-- "book_derive_reference/tests/it/attributes.rs:derives"
 ```
 
 ### Outer attributes
@@ -126,16 +90,7 @@ Attributes written next to `#[derive_shrink_wrap(..)]`, such as `#[derive(..)]`,
 `derive_owned(..)`. So the derive can sit behind an optional feature, with the plain derives written once:
 
 ```rust
-#[cfg_attr(
-    feature = "shrink_wrap",
-    derive_shrink_wrap(borrowed, owned(feature = "std"), derive_owned(Clone, Debug, PartialEq), final_structure)
-)]
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub struct Counted<'i> {
-    pub name: &'i str,
-    pub exp: i8,
-}
+--8<-- "book_derive_reference/tests/it/attributes.rs:outer"
 ```
 
 On an enum, `#[repr(..)]` is left out: `ww_repr` sets the enum's representation.
@@ -147,19 +102,7 @@ only or the [[borrowed]] type only. Each may appear more than once. The macro do
 valid `cfg_attr` body works, such as one for optional trait impls:
 
 ```rust
-#[derive_shrink_wrap(
-    borrowed,
-    owned(feature = "std"),
-    derive(Debug, PartialEq, Eq),
-    cfg_attr_borrowed(feature = "defmt", derive(defmt::Format)),
-    cfg_attr_owned(feature = "serde", derive(serde::Serialize, serde::Deserialize)),
-    ww_repr = nib,
-    sized
-)]
-pub enum Level {
-    Low,
-    High,
-}
+--8<-- "book_derive_reference/tests/it/attributes.rs:cfg_attr"
 ```
 
 `defmt::Format` ends up only on `Level`, and only with the `defmt` feature. `serde`'s traits end up only on
@@ -188,13 +131,7 @@ Pick the smallest one that fits the number of variants you will ever need. It se
 `sized`, the size of the whole enum:
 
 ```rust
-// Fits in 2 bits (up to 4 variants): a fifth variant would be a breaking change.
-#[derive_shrink_wrap(borrowed, derive(Debug), ww_repr = u2, sized)]
-enum Pull { None, Up, Down, UpDown }
-
-// Variable length: room to grow past the initial variant count without a repr change.
-#[derive_shrink_wrap(borrowed, derive(Debug), ww_repr = unib32, self_describing)]
-enum ErrorCode { NotFound, Timeout, /* ... */ }
+--8<-- "book_derive_reference/tests/it/enums.rs:repr"
 ```
 
 Every generated enum gets an inherent `fn discriminant(&self) -> <repr's native type>`, whether or not
@@ -221,19 +158,7 @@ fail on a value they don't know, such as a [[request]] kind that a device can't 
 names the variant, when `Unknown` is taken:
 
 ```rust
-#[derive_shrink_wrap(borrowed, derive(Debug, PartialEq), ww_repr = u2, no_future_version)]
-enum Parity {
-    None,
-    Even,
-    Odd,
-}
-
-#[derive_shrink_wrap(borrowed, derive(Debug, PartialEq), ww_repr = u8, future_version = Newer)]
-enum Reason {
-    Unknown,
-    User,
-    // Newer(u32) is added
-}
+--8<-- "book_derive_reference/tests/it/enums.rs:future"
 ```
 
 The variant, written or generated, follows these rules:
@@ -262,15 +187,9 @@ wide in memory. The bytes on the wire are the same either way, and so is `discri
 read of the tag):
 
 ```rust
-// a one-byte handle with spare values
-#[derive_shrink_wrap(borrowed, sized, ww_repr = u4)]
-enum Handle { A, B, C }
+--8<-- "book_derive_reference/tests/it/enums.rs:niche"
 
-#[derive_shrink_wrap(borrowed, self_describing, ww_repr = unib32, niche)]
-enum Prefix { Unit, Milli, Kilo, Exact(Handle) }
-
-// without `niche`: a u32 tag and the handle, 8 bytes
-assert_eq!(size_of::<Prefix>(), 1);
+--8<-- "book_derive_reference/tests/it/enums.rs:niche_size"
 ```
 
 Rust fills a niche when one variant carries data and the others don't. It also does when the data of all of them fits
@@ -286,19 +205,7 @@ payload. A streaming or builder API uses it to reserve space for the [[discrimin
 final variant afterwards:
 
 ```rust
-#[derive_shrink_wrap(borrowed, derive(Debug, PartialEq, Eq), ww_repr = nib, discriminants)]
-enum EventKind<'i> {
-    Value { data: RefVec<'i, u8> },
-    Written,
-}
-
-fn discriminant_ahead_of_time() {
-    // `EventKindDiscriminants` can be produced (and its wire discriminant read) without ever
-    // constructing an `EventKind::Value`'s `data` field.
-    let placeholder = EventKindDiscriminants::Value;
-    let full = EventKind::Value { data: RefVec::new_bytes(&[1, 2, 3]) };
-    assert_eq!(placeholder.discriminant(), full.discriminant());
-}
+--8<-- "book_derive_reference/tests/it/enums.rs:discriminants"
 ```
 
 This is how `ww_client_server`'s response builder writes a placeholder discriminant up front, then patches it once
@@ -311,14 +218,7 @@ A variant can be compiled out, usually behind a cargo feature, when only some ta
 few variants it uses, and a host enables all of them.
 
 ```rust
-#[derive_shrink_wrap(borrowed, non_exhaustive, self_describing, ww_repr = unib32)]
-pub enum Number {
-    U8(u8),
-    #[cfg(feature = "f32")]
-    F32(f32),
-    #[cfg(feature = "u128")]
-    U128(u128),
-}
+--8<-- "book_derive_reference/tests/it/enums.rs:cfg_variants"
 ```
 
 - **The [[wire format]] does not depend on it.** [[Discriminants|discriminant]] are numbered over all variants.
@@ -360,26 +260,7 @@ or each variant's own for an enum.
   that should say more than the message, as in the error enums of APIs ([Errors](../api/errors.md)).
 
 ```rust
-#[derive_shrink_wrap(owned(feature = "std"), derive(Debug, PartialEq, Eq, Clone), display, ww_repr = unib32)]
-pub enum IoError<'i> {
-    /// Not supported by this device.
-    Unsupported,
-    /// In use by {by}.
-    InUse { by: &'i str },
-    /// Hardware fault {code:#x}.
-    Fault { code: u32 },
-    #[display("wrapping: {0}")]
-    Wrapped(u8),
-}
-
-fn display_message() {
-    assert_eq!(IoError::Unsupported.to_string(), "Not supported by this device");
-    assert_eq!(IoError::InUse { by: "USART2" }.to_string(), "In use by USART2");
-    assert_eq!(IoError::Fault { code: 0xBEEF }.to_string(), "Hardware fault 0xbeef");
-    assert_eq!(IoError::Wrapped(7).to_string(), "wrapping: 7");
-    // the owned side gets it too
-    assert_eq!(IoErrorOwned::Unsupported.to_string(), "Not supported by this device");
-}
+--8<-- "book_derive_reference/tests/it/messages_and_checks.rs:display"
 ```
 
 A variant with neither a doc comment nor `#[display("..")]` is a compile error that names it, so a message is never
@@ -400,12 +281,7 @@ type generated, the reader calls the function with each, so it must accept both.
 sides, like `ww_date_time::Year`, needs one function. The API model parser ignores the directive.
 
 ```rust
-#[derive_shrink_wrap(self_describing, validate = Year::validate)]
-pub struct Year { shifted: UNib32 }
-
-impl Year {
-    fn validate(&self) -> Result<(), shrink_wrap::Error> { /* ... */ }
-}
+--8<-- "book_derive_reference/tests/it/messages_and_checks.rs:validate"
 ```
 
 The function may return `Result<(), shrink_wrap::refused::Refused>` instead (SW-76). A `Refused` holds the stored
@@ -430,22 +306,9 @@ bytes. The numbers are the value's stored ones, without its type or unit: the ca
 `Series` item refused this way fails with the plain error.
 
 ```rust
-use shrink_wrap::refused::{Refused, RefusedNum};
+--8<-- "book_derive_reference/tests/it/messages_and_checks.rs:refused"
 
-#[derive_shrink_wrap(owned, transparent, validate = Percent::validate)]
-pub struct Percent(u8);
-
-impl Percent {
-    fn validate(&self) -> Result<(), Refused> {
-        match self.0 {
-            0..=100 => Ok(()),
-            v => Err(Refused::out_of(RefusedNum::Int(v.into()), RefusedNum::Int(0), RefusedNum::Int(100))),
-        }
-    }
-}
-
-let err = Percent::from_ww_bytes_explained(&[101]).unwrap_err();
-assert_eq!(err.to_string(), "101 is out of 0..=100");
+--8<-- "book_derive_reference/tests/it/messages_and_checks.rs:refused_read"
 ```
 
 ## `series`
@@ -456,8 +319,7 @@ columns in declaration order. An enum is a run of its tags and then each data va
 need `series` on their type too.
 
 ```rust
-#[derive_shrink_wrap(borrowed, owned, series, final_structure)]
-pub struct Volt { pub prefix: Prefix, pub value: NumericValue }
+--8<-- "book_derive_reference/tests/it/series_and_transparent.rs:series"
 ```
 
 What a `Series` doesn't take in its first version is a compile error naming the field: `RefBox` (recursive types),
@@ -481,17 +343,7 @@ deserializing call the field's own. The bytes are therefore the plain field's wh
 [[evolvable]] or `sized` parent, in a `Vec`, `Option`, array or `Series`, or alone.
 
 ```rust
-#[derive_shrink_wrap(borrowed, owned, transparent, series, derive(Debug, PartialEq, Clone, Copy))]
-pub struct Count(pub u64);
-
-#[derive_shrink_wrap(borrowed, owned, transparent, series, derive(Debug, PartialEq, Clone, Copy))]
-pub struct Volts<U> { pub value: f32, pub _unit: PhantomData<U> }
-
-#[derive(Debug, PartialEq, Clone, Copy)]
-pub struct Ac; // a unit marker, no serdes
-
-#[derive_shrink_wrap(borrowed, owned, sized, derive(Debug, PartialEq, Clone, Copy))]
-pub struct Reading { pub on: bool, pub count: Count, pub volts: Volts<Ac> }
+--8<-- "book_derive_reference/tests/it/series_and_transparent.rs:transparent"
 ```
 
 `Count` is `Sized { size_bits: 64 }` like a `u64`, so `Reading` can be `sized`, and `Count(u64::MAX)` alone is
@@ -530,21 +382,7 @@ The bytes are then those of the struct without these fields, which readers alrea
 bytes of a value that doesn't use it:
 
 ```rust
-#[derive_shrink_wrap(borrowed, derive(Debug, PartialEq))]
-struct MetaV1 {
-    id: u16,
-    kind: u8,
-}
-
-#[derive_shrink_wrap(borrowed, owned, elide_defaults, derive(Debug, PartialEq))]
-struct Meta<'i> {
-    id: u16,
-    kind: u8,
-    #[default = None]
-    effects: Option<&'i str>,
-    #[default = None]
-    track: Option<u8>,
-}
+--8<-- "book_derive_reference/tests/it/defaults.rs:elide_defaults"
 ```
 
 | Value of `Meta`                                     | Bytes                            | Without `elide_defaults`         |
@@ -585,14 +423,7 @@ These rules hold for both the [[borrowed]] and the [[owned]] type:
 Structs and enums can have type and const parameters, defaults and a where clause, next to their lifetime (DER-14):
 
 ```rust
-#[derive_shrink_wrap(borrowed, owned, series, final_structure)]
-pub struct Timed<V, Tm = DeviceMicros<u32>> { pub t: Tm, pub value: V }
-
-#[derive_shrink_wrap(borrowed, owned)]
-pub struct Label<'i, const N: usize> { pub text: MaxLen<&'i str, N> }
-
-#[derive_shrink_wrap(owned, ww_repr = u8)]
-pub enum Packet<T, const N: usize> where T: Copy + Default { Data([T; N]), Empty }
+--8<-- "book_derive_reference/tests/it/generics.rs:generics"
 ```
 
 - Each generated impl bounds the type parameters by its own trait. The [[borrowed]] side uses
@@ -605,11 +436,7 @@ pub enum Packet<T, const N: usize> where T: Copy + Default { Data([T; N]), Empty
   and has no column in a `Series`. A `Quantity<Volt>` writes the same bytes as the struct without the field:
 
     ```rust
-    #[derive(Clone, Copy, Debug, PartialEq)]
-    pub struct Volt; // a marker: no serdes, no SeriesColumns
-
-    #[derive_shrink_wrap(borrowed, owned, series, final_structure, derive(Clone, Copy, Debug, PartialEq))]
-    pub struct Quantity<U> { pub value: i32, pub _unit: PhantomData<U> }
+    --8<-- "book_derive_reference/tests/it/generics.rs:phantom"
     ```
 
     A parameter that a field also uses outside `PhantomData` keeps its bounds. A use that the derive doesn't look into
@@ -643,8 +470,7 @@ Generated code refers to `shrink_wrap` items by path, so the macro needs no impo
 other re-export:
 
 ```rust
-#[derive_shrink_wrap(borrowed, crate_path(my_framework::shrink_wrap))]
-struct Point { x: u8, y: u8 }
+--8<-- "book_derive_reference/tests/it/wire.rs:crate_path"
 ```
 
 When neither crate is a dependency and nothing is given, the names are left unqualified and
@@ -657,16 +483,7 @@ or a variable-length one (DER-19). The code that uses the struct sees `i8` and `
 `UNib32`:
 
 ```rust
-#[derive_shrink_wrap(borrowed, owned)]
-pub struct Wired {
-    #[wire(I4)]
-    pub small: i8,
-    #[wire(UNib32)]
-    pub count: u64,
-    #[wire(U12)]
-    pub raw: u16,
-    pub last: bool,
-}
+--8<-- "book_derive_reference/tests/it/wire.rs:wired"
 ```
 
 `Wired { small: -7, count: 300, raw: 0xABC, last: true }` is the 4 bytes `9c d4 ab c8` (conformance case
@@ -710,33 +527,7 @@ Any other pair is a compile error naming the field. The attribute behaves the sa
 A handle written as the value it stands for (DER-23):
 
 ```rust
-use shrink_wrap::{Error, prelude::*};
-
-#[derive_shrink_wrap(borrowed, owned, self_describing, derive(Debug, PartialEq, Clone, Copy))]
-pub struct Scale { num: u32, den: u32 }
-
-static SCALES: [Scale; 2] = [Scale { num: 1, den: 1 }, Scale { num: 1, den: 65535 }];
-
-#[derive(Debug, PartialEq, Clone, Copy)]
-pub struct ScaleId(u8);
-
-impl WireAs<ScaleId> for Scale {
-    fn from_plain(id: ScaleId) -> Result<Self, Error> {
-        Ok(SCALES[id.0 as usize])
-    }
-    fn into_plain(self) -> Result<ScaleId, Error> {
-        let i = SCALES.iter().position(|s| *s == self).ok_or(Error::SubtypeOutOfRange)?;
-        Ok(ScaleId(i as u8))
-    }
-}
-
-#[derive_shrink_wrap(borrowed, owned, derive(Debug, PartialEq))]
-struct Reading {
-    #[wire(UNib32)]
-    count: u64,
-    #[wire(Scale)]
-    scale: ScaleId,
-}
+--8<-- "book_derive_reference/tests/it/wire.rs:handle"
 ```
 
 When the handles stand for only small `W` values, the impl says so with `const PLAIN_MAX_SIZE: Option<MaxSize>`,
@@ -794,20 +585,7 @@ stays on the type with the item's name. So a type whose owned side alone has ser
 as written:
 
 ```rust
-#[derive_shrink_wrap(
-    borrowed,
-    owned,
-    derive(Debug, PartialEq),
-    derive_owned(Clone, serde::Serialize, serde::Deserialize)
-)]
-struct Settings<'i> {
-    laugh_tokens: RefVec<'i, &'i str>,
-    #[serde(with = "exact_units::serde::with_unit")] // on SettingsOwned only
-    delay: Quantity,
-    #[attr_owned(serde(rename = "lvl"))]
-    #[attr_borrowed(allow(deprecated))]
-    level: u8,
-}
+--8<-- "book_derive_reference/tests/it/serde_attributes.rs:one_side"
 ```
 
 Both types read and write the same [[shrink_wrap|ShrinkWrap]] bytes; the attributes change nothing on the wire

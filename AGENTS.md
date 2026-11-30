@@ -21,6 +21,7 @@ there. Prefer the docs to the source; where they are unclear, the source and its
 | --- | --- |
 | `shrink_wrap/` | `BufReader`/`BufWriter`, the `SerializeShrinkWrap`/`DeserializeShrinkWrap` traits (+ `..Owned`), `U1`..`U64`, `UNib32`, varints, `RefVec`, `TailBytes`, `OptionAnyVec`, `fixed_layout`, `head_tail`, `Series` |
 | `shrink_wrap_derive/` | `#[derive_shrink_wrap]`: directives in `docs/derive_reference.md` |
+| `book_derive_reference/` | the code of `docs/derive_reference.md`: its marked sections and the tests of the page's claims |
 | `size_bench/` | code size per test case on small CPUs: runner library and binary; `fw/` the images, `fw/rt` (`size_bench_rt`) what they share |
 | `fuzz/` | cargo-fuzz targets (`shrink-wrap-*`), a workspace of its own on nightly |
 | `docs/` | the pages of the format |

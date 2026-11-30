@@ -203,7 +203,7 @@ explains how to pick a width, and when an `Option<bool>` beats an enum.
 
 ### `no_future_version`, `future_version = <Name>` (enums only)
 
-An [[evolvable]] enum gets `Unknown(u32)` for [[discriminant|discriminants]] from a newer version (see
+An [[evolvable]] enum gets `Unknown(u32)` for [[discriminants|discriminant]] from a newer version (see
 [enum variants from a newer version](derive.md#enum-variants-from-a-newer-version)). The table shows which enums get
 it:
 
@@ -321,7 +321,7 @@ pub enum Number {
 }
 ```
 
-- **The [[wire format]] does not depend on it.** [[discriminant|Discriminants]] are numbered over all variants.
+- **The [[wire format]] does not depend on it.** [[Discriminants|discriminant]] are numbered over all variants.
   `U128` is 2 with or without `f32`, so two builds with different features agree on every variant they share.
 - The variant, its code and its part of the size exist only where the predicate holds. Without `u128` the enum above
   is 8 bytes in memory instead of 32, and no 128-bit code is linked.
@@ -332,7 +332,7 @@ pub enum Number {
 - Writing `Unknown(d)` of a discriminant compiled out here is allowed and gives the same bytes back.
   `ww_client_server`'s `RequestKind` relies on it. A firmware without the `multi` feature reads a multi [[request]]
   as `Unknown(1)` and answers that it doesn't support it.
-- [[introspection|Introspection]], API [[snapshot|snapshots]] and type signatures list every variant whatever
+- [[Introspection|introspection]], API [[snapshots|snapshot]] and type signatures list every variant whatever
   features are on. They come from the source, not from the compiled type. A firmware built with a few
   variants and a host built with all of them have the same definition and connect (`tests/cfg_variants`). A call
   with a variant that the device lacks fails there with `ArgsDesFailed`.
@@ -395,7 +395,7 @@ returning the value, and its error becomes the result of the read. That includes
 (with `series`).
 
 Use it for a range or invariant that the field types can't express. The type stays the derived one, which the API
-model describes to [[dynamic client|dynamic clients]] (`ww introspect`). With both a [[borrowed]] and an [[owned]]
+model describes to [[dynamic clients|dynamic client]] (`ww introspect`). With both a [[borrowed]] and an [[owned]]
 type generated, the reader calls the function with each, so it must accept both. A type that is the same on both
 sides, like `ww_date_time::Year`, needs one function. The API model parser ignores the directive.
 
@@ -810,7 +810,7 @@ struct Settings<'i> {
 }
 ```
 
-Both types read and write the same [[ShrinkWrap|shrink_wrap]] bytes; the attributes change nothing on the wire
+Both types read and write the same [[shrink_wrap|ShrinkWrap]] bytes; the attributes change nothing on the wire
 (`shrink_wrap/tests/one_side_attrs.rs`).
 
 The macro handles two special field types itself. [`TailSize<N>`](tail_size.md) is filled in with the size of the

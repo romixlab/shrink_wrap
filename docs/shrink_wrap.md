@@ -31,7 +31,7 @@ types that change. This page sums up what the format gives you and how it stays 
 - **Zero-copy reading.** A `&str` or a list read from the buffer points into it.
 - **Safe on untrusted data.** A malformed buffer is an error, never a panic. A recursive type nested too deep is
   `Error::NestingTooDeep` instead of a stack overflow ([nesting depth](wire_format.md#nesting-depth)).
-- **[[evolvable|Evolvable]].** By default a type can get new fields later; old and new code keep reading each other's data
+- **[[Evolvable|evolvable]].** By default a type can get new fields later; old and new code keep reading each other's data
   ([Types that change](../basic/types_that_change.md)).
 - **Many types out of the box.** Integers of any bit width and variable-length numbers are built in. So are strings
   and lists with an optional maximum length, `Option`, `Result`, tuples, arrays and compressed time series

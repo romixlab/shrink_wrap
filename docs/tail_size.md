@@ -48,7 +48,7 @@ With the slot, a reader gets these guarantees:
 
 - A buffer longer than the value stops at the end of the value.
 - A buffer that is cut off fails with `Error::OutOfBoundsSplit` instead of giving wrong data.
-- Fields that a newer writer added after the ones you know are skipped, as for any evolvable type.
+- Fields that a newer writer added after the ones you know are skipped, as for any [[evolvable]] type.
 
 ## Values inside values
 
@@ -70,7 +70,7 @@ The first five bytes are the slot of `Outer`: eight bytes follow it. They are `0
 
 - A struct or an enum variant has at most one `TailSize`, as a plain field. It can't be inside an `Option`, a list, a
   tuple or an array.
-- Only evolvable types can have one. A `sized`, `final_structure` or `self_describing` type has no end of its own on
+- Only [[evolvable]] types can have one. A `sized`, `final_structure` or `self_describing` type has no end of its own on
   the wire.
 - Every field before the slot has a size that a reader knows without the back of the buffer (`sized` or
   `self_describing`). A string, a list or an evolvable type there keeps its length at the back, which isn't where the
@@ -78,3 +78,5 @@ The first five bytes are the slot of `Outer`: eight bytes follow it. They are `0
 
 The slot, its position and `N` are part of the layout, so add the slot in the first version of a type. The
 [ring file use case](use_cases.md) shows records that rely on it.
+
+The next page, [Strings and lists without an allocator](array_types.md), owns strings and lists in a fixed capacity.

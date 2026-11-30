@@ -73,7 +73,7 @@ These have no fixed offset:
 - `TailSize`, tuples, ranges and 128-bit numbers;
 - bit fields wider than 32 bits and `#[default]` fields.
 
-The type also has to be `sized`, `final_structure` or `self_describing`, because an evolvable struct may grow. An enum
+The type also has to be `sized`, `final_structure` or `self_describing`, because an [[evolvable]] struct may grow. An enum
 has to be `sized` or `self_describing` with a tag of whole bytes (`ww_repr = u8`, `u16` or `u32`).
 
 An `Option`, a `Result` and an enum of unequal variants each have a length that depends on what they hold. That is

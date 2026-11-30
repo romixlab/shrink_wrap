@@ -8,8 +8,8 @@ A `&str` or a `RefVec` borrows from the buffer it was read from, and `String` an
 suits a field that has to own its bytes on a device without one. A setting that stays in memory between two loads is
 an example.
 
-`ArrayString<N>` and `ArrayVec<T, N>` are owned types with a fixed capacity. Each is an array of `N` places and a
-length. They write the same bytes as `&str` and `Vec<T>`, so a field can move between the borrowed, owned and array
+`ArrayString<N>` and `ArrayVec<T, N>` are [[owned]] types with a fixed capacity. Each is an array of `N` places and a
+length. They write the same bytes as `&str` and `Vec<T>`, so a field can move between the [[borrowed]], owned and array
 forms without changing a byte.
 
 ## An owned string
@@ -40,3 +40,5 @@ from them has a [worst-case size](../advanced/bounded_values.md#worst-case-size-
 compile time.
 
 The two types exist only on the Rust side. An API describes such a field as a plain string or list.
+
+The next page, [Lists written in place](in_place_lists.md), writes a list without storing its elements first.

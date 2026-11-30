@@ -4,7 +4,7 @@ level: advanced
 
 # Use case: ring files
 
-ShrinkWrap is useful outside remote procedure calls and outside `no_std`. A dense, evolvable format with bounded values
+[[ShrinkWrap]] is useful outside remote procedure calls and outside `no_std`. A dense, [[evolvable]] format with bounded values
 helps on a desktop as well, for files, streams and messages with a size cap. Three use cases follow. This one keeps a
 history in files, [the next](use_cases_frames.md) frames messages on a stream, and
 [the last](use_cases_gossip.md) shrinks small messages. A test asserts every size and byte sequence of the three.

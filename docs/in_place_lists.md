@@ -48,7 +48,7 @@ builder for each element:
 --8<-- "shrink_wrap/tests/book/in_place_lists.rs:nested"
 ```
 
-`push_with` writes the element as its own serializer would. For an evolvable element, the builder stores its size
+`push_with` writes the element as its own serializer would. For an [[evolvable]] element, the builder stores its size
 around it.
 
 ## When something goes wrong
@@ -81,3 +81,5 @@ inside the block of four bytes. Then come `99`, written after the list, and the 
 `write_bytes_with` starts and ends on a byte boundary. A closure that writes nothing adds nothing, and after an error
 the writer is back where it was. To read the values again, read the list as a `RefVec<u8>` and give its bytes to a
 new `BufReader`.
+
+The next page, [Sparse slots](sparse_slots.md), sends only some of many optional values.

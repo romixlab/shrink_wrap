@@ -4,8 +4,8 @@ level: advanced
 
 # Use case: request and reply frames
 
-A stream has no message boundaries. This use case frames one request and one reply per stream. The payload is JSON that
-the daemon never looks into, so ShrinkWrap only writes the envelope:
+A stream has no message boundaries. This use case frames one [[request]] and one reply per stream. The payload is JSON that
+the daemon never looks into, so [[ShrinkWrap]] only writes the envelope:
 
 ```rust
 --8<-- "shrink_wrap/tests/use_cases.rs:ask_types"
@@ -33,7 +33,7 @@ The bytes are:
 07 97                                  reversed lengths of the two fields (7 and 15)
 ```
 
-The reply `AskReplyOwned::Err("no")` takes 5 bytes: `04`, `01`, `6E 6F`, `02`. Those are the length, the discriminant
+The reply `AskReplyOwned::Err("no")` takes 5 bytes: `04`, `01`, `6E 6F`, `02`. Those are the length, the [[discriminant]]
 (`ww_repr = u8`), the text and the length of the text.
 
 ## What the reader enforces
@@ -48,3 +48,5 @@ The `owned` types allocate, which is fine on a daemon.
 !!! note
     The generated code names `BufReader` and similar types unqualified. Put such types in a module of their own with
     `use shrink_wrap::prelude::*;` if the program also imports another `BufReader`.
+
+The [last use case](use_cases_gossip.md) fits small messages under a size cap.

@@ -6,11 +6,11 @@ level: advanced
 
 `Series<'i, T>` is a list of `T` that is written column by column instead of item by item. Each leaf field of `T` is
 a column, and each column is compressed on its own. For samples that change slowly, such as sensor readings,
-counters and timestamps, the result is three to eight times smaller than a plain list. It stays evolvable, can be
+counters and timestamps, the result is three to eight times smaller than a plain list. It stays [[evolvable]], can be
 read without copying, and works without `std` and without an allocator.
 
-You use a `Series` where you would use a list: as a field, a property, a method argument or a stream item. A stream
-can also batch many samples into one `Series` for you, see [Batching](../advanced/batched_streams.md).
+You use a `Series` where you would use a list: as a field, a [[property]], a [[method]] argument or a [[stream]] item. A stream
+can also [[batch]] many samples into one `Series` for you, see [Batching](../advanced/batched_streams.md).
 
 ## A list of numbers
 
@@ -77,8 +77,8 @@ rules.
 
 Reading checks every column in one pass without allocating. The result keeps only the item count and where the
 columns start, so a message with a `Series` stays small on a microcontroller's stack. `iter()` then finds the
-columns again without checking them a second time, and decodes one item at a time. Only a column before another is
-walked to find where the next starts, so a `Series` of one column decodes in two passes, the check and the items.
+columns again without checking them a second time, and decodes one item at a time. Finding where a column starts
+walks only the columns before it. A `Series` of one column therefore decodes in two passes: the check and the items.
 
 Malformed data is always an error, never a panic. The count is capped at 65,535 items. A column can take no bits per item, so the
 count can't be checked against the bytes left.
@@ -88,8 +88,8 @@ reader skips it, and a newer reader that reads older data fills it from the defa
 
 ## Reading it without the type
 
-A `Series<T>` is in the introspection data, so clients without generated code read it too. `ww` and the dynamic
-client show a list of items. Python gives the items, or with `decode_columns` one array per leaf field:
+A `Series<T>` is in the [[introspection]] data, so [[clients]] without generated code read it too. `ww` and the
+[[dynamic client]] show a list of items. Python gives the items, or with `decode_columns` one array per leaf field:
 
 ```python
 cols = dev.readings.decode_columns(data)
@@ -104,5 +104,5 @@ the length of the bytes.
 ## Where to go next
 
 - [Sizes of series](series_sizes.md): how small, and why.
-- [Collecting items on a device](series_store.md): the store that holds a batch until it is written.
+- [Collecting items on a device](series_store.md): the store that holds a [[batch]] until it is written.
 - [What a series costs on a microcontroller](series_cost.md): instructions, cycles and flash.

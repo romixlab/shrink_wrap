@@ -4,7 +4,7 @@ level: advanced
 
 # Showcase: borrowing, recursion and patching
 
-This page shows types that point into a buffer, types that contain themselves, and writing a discriminant after its
+This page shows types that point into a buffer, types that contain themselves, and writing a [[discriminant]] after its
 payload. Read [bits and numbers](showcase.md) first.
 
 ## Lists without copying
@@ -16,12 +16,12 @@ slice, and decodes items only as you iterate:
 --8<-- "shrink_wrap/tests/book/showcase.rs:ref_vec"
 ```
 
-On the owned side, the same field becomes a `Vec<T>`. The [type mapping](derive.md#type-mapping) lists all such pairs.
+On the [[owned]] side, the same field becomes a `Vec<T>`. The [type mapping](derive.md#type-mapping) lists all such pairs.
 
 ## A tail without a length
 
 `TailBytes<'i>` is a byte slice with no length in front of it. It must be the last thing in a message that is
-evolvable already, because then the transport knows the length of the whole message:
+[[evolvable]] already, because then the [[transport]] knows the length of the whole message:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/showcase.rs:tail_bytes"
@@ -31,7 +31,7 @@ evolvable already, because then the transport knows the length of the whole mess
 --8<-- "shrink_wrap/tests/book/showcase.rs:tail_bytes_bytes"
 ```
 
-WireWeaver uses this for method arguments. They are serialized once into their own buffer and handed to the request as
+WireWeaver uses this for [[method]] arguments. They are serialized once into their own buffer and handed to the [[request]] as
 `TailBytes`. There is no copy and no extra length.
 
 The derive rejects `TailBytes` anywhere but the last field of a struct or an enum variant. Before another field it
@@ -54,7 +54,7 @@ wire:
 --8<-- "shrink_wrap/tests/book/showcase.rs:ref_box_bytes"
 ```
 
-`RefBox` combines with `Option`, `Result` and enum variants like any field. The introspection crate describes types
+`RefBox` combines with `Option`, `Result` and enum variants like any field. The [[introspection]] crate describes types
 this way. A reduced version of the same idea:
 
 ```rust
@@ -71,7 +71,7 @@ reference to where they are. A `RefBox` is for a single recursive field, never f
 ## Choosing the variant after the payload
 
 Sometimes you don't know which variant you build until you have started writing it. A response builder may reserve
-the kind of an event before it knows whether a call succeeds. The `discriminants` argument generates a fieldless enum
+the kind of an [[event]] before it knows whether a call succeeds. The `discriminants` argument generates a fieldless enum
 of the variants, and `save_state` and `restore_state` of the writer let you patch bits that you reserved earlier:
 
 ```rust
@@ -88,3 +88,5 @@ the whole value first:
 ```rust
 --8<-- "shrink_wrap/tests/book/showcase.rs:patch_use"
 ```
+
+The next pages use [[ShrinkWrap]] outside an API, starting with [ring files](use_cases.md).

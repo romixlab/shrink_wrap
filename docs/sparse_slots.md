@@ -5,7 +5,7 @@ level: advanced
 # Sparse slots: `OptionAnyVec`
 
 An `OptionAnyVec` is a list of optional slots whose values can have different types, and only the present values are
-written. It suits messages that carry some of many things, such as the properties that changed since the last update.
+written. It suits messages that carry some of many things, such as the [[properties]] that changed since the last update.
 
 The type is a building block. Both sides know the type of each slot, which isn't stored, and slots are numbered from
 0. If you want a struct with one optional field per slot, use a [`sparse` struct](sparse.md),
@@ -38,7 +38,7 @@ The writer picks the smallest of four header forms for the set of present slots.
 
 ## How much it saves
 
-Take 32 properties of type `f32`, of which the ones in slots 3, 17 and 30 changed. In any encoding, their values
+Take 32 [[properties]] of type `f32`, of which the ones in slots 3, 17 and 30 changed. In any encoding, their values
 take 12 bytes. The rest is overhead:
 
 | Encoding                                | Bytes | Header                                   |
@@ -106,4 +106,6 @@ never present, never for slots that a newer version might fill.
 
 `EitherAnyVec` is a list of values that are each one of two types. Every slot is present, and the number of slots
 isn't stored. A reply to [multiple requests](../api/multi_requests.md#the-reply-an-eitheranyvec-of-results) uses it,
-with an error or a value for each request.
+with an error or a value for each [[request]].
+
+The next page, [Fixed and sparse layouts](layouts.md), changes how a whole type is laid out.

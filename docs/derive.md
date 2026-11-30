@@ -17,7 +17,7 @@ and [new fields](../basic/types_that_change.md). This page covers what those cha
 
 ## Type mapping
 
-The derive makes the owned type by mapping the type of each field of the borrowed one. This is the whole mapping:
+The derive makes the [[owned]] type by mapping the type of each field of the [[borrowed]] one. This is the whole mapping:
 
 | Borrowed type              | Owned equivalent    |
 |----------------------------|---------------------|
@@ -75,7 +75,7 @@ These are their bytes:
 --8<-- "shrink_wrap/tests/book/derive.rs:tuple_bytes"
 ```
 
-A unit struct has no data, but inside a parent it records its length like any evolvable struct. That length is a
+A unit struct has no data, but inside a parent it records its length like any [[evolvable]] struct. That length is a
 nibble, which usually shares a byte with a neighbor:
 
 <figure class="vz-figure" markdown="0">
@@ -95,13 +95,13 @@ Everything a struct with named fields can do works the same way: size assumption
   are `_0`, `_1`, and so on.
 - [`#[flag]`](showcase_flags.md#moving-a-flag-next-to-other-small-fields) needs named fields, because it pairs a flag with its
   field by name.
-- Dynamic clients show the fields without names. Python shows a tuple struct as a tuple, a struct of one field as
+- Dynamic [[clients]] show the fields without names. Python shows a tuple struct as a tuple, a struct of one field as
   its value, and a unit struct as `None`.
 
 ## Enum variants from a newer version
 
-A reader that gets a discriminant it doesn't know would fail with `Error::EnumFutureVersionOrMalformedData`. To
-prevent that, every evolvable enum gets one more variant that you don't write: the derive adds `Unknown(u32)`, as if
+A reader that gets a [[discriminant]] it doesn't know would fail with `Error::EnumFutureVersionOrMalformedData`. To
+prevent that, every [[evolvable]] enum gets one more variant that you don't write: the derive adds `Unknown(u32)`, as if
 it were written last. Take an error enum and a newer version of it:
 
 ```rust

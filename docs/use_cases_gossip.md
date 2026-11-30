@@ -5,7 +5,7 @@ level: advanced
 # Use case: small messages under a size cap
 
 A mesh of PCs announces the state of each one to the others in gossip messages. The transport caps a message at 4
-KiB. The messages were JSON. A test on 67 live events compared JSON, ShrinkWrap and deflate compression on three
+KiB. The messages were JSON. A test on 67 live [[events]] compared JSON, [[ShrinkWrap]] and deflate compression on three
 kinds of messages. The table shows the average bytes per message:
 
 | Message  | JSON | JSON and deflate | ShrinkWrap | ShrinkWrap and deflate |
@@ -33,7 +33,7 @@ This type shows the style:
 --8<-- "shrink_wrap/tests/use_cases.rs:session_type"
 ```
 
-As JSON, the same value is 64 bytes. In ShrinkWrap it is 15:
+As JSON, the same value is 64 bytes. In [[ShrinkWrap]] it is 15:
 
 ```rust
 --8<-- "shrink_wrap/tests/use_cases.rs:session_bytes"
@@ -51,3 +51,5 @@ severalfold with delta and XOR codes, which a snapshot can't use.
 The ring files don't use a series for each slot, because every record has to be readable on its own at a fixed
 offset. Chains of deltas break that. A series fits an answer to a range question, such as 720 points of a chart. It also
 fits an archive of old slots that is written once as a block.
+
+The next page, [ShrinkWrap in C](../c.md), reads and writes the same bytes from C.

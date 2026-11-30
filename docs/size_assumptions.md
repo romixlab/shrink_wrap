@@ -40,7 +40,7 @@ directives.
 
 ## What it saves on the wire
 
-Take a two-bit enum, once evolvable and once `sized`, each followed by a flag in a struct:
+Take a two-bit enum, once [[evolvable]] and once `sized`, each followed by a flag in a struct:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/size_assumptions.rs:types"
@@ -81,17 +81,19 @@ sized, or pad the variants to one size
 ```
 
 `sized` and `self_describing` give the same bytes, for the type and for whatever contains it. Switching between the
-two therefore doesn't change the wire format.
+two therefore doesn't change the [[wire format]].
 
 ## How the compiler checks it
 
 The derive adds a compile-time assertion that the type's real size class is the one you asked for. When a field makes
-the type evolvable after all, the build fails instead of producing a layout that you didn't ask for.
+the type [[evolvable]] after all, the build fails instead of producing a layout that you didn't ask for.
 
 Your own types count wherever they appear in a field: `Point`, `[Point; 3]`, `(Point, u8)`, `Option<Point>` or
 `Range<Point>`. The macro can't see their size, so it writes a constant expression over their `ELEMENT_SIZE`, which
 the compiler evaluates. An array length can be any constant expression.
 
-`size_bits` is the sum of the bits of the fields themselves. It doesn't count padding, because padding depends on
+`size_bits` is the sum of the bits of the fields themselves. It doesn't count [[padding]], because padding depends on
 where the value starts in the buffer. `struct { a: bool, b: u8 }` is `Sized { size_bits: 9 }` and takes 2 bytes on
 its own. [Traits and `ElementSize`](wire_format.md#traits-and-elementsize) explains how sizes combine.
+
+The next pages turn from the shape of a type to its use in an API. [Generic types and aliases](../advanced/generic_types.md) comes first.

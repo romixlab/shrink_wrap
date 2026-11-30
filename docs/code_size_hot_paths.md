@@ -24,7 +24,7 @@ These settings are not `shrink_wrap`'s to fix, but each is worth more than any s
   `-Zbuild-std-features=optimize_for_size` does not change it.
 
   A firmware can define its own, a byte at a time: 22 bytes on RV32IC and Cortex-M0, 36 on RV32I. Its symbol wins
-  over the weak one of `compiler_builtins`. It is worth it only where 300 bytes decide whether the firmware fits (the
+  over the weak one of `compiler_builtins`. Define it only where 300 bytes decide whether the firmware fits (the
   8 KB softcore above), and only with the downsides in mind:
 
     - **Speed**: one byte per iteration instead of a word, about four times slower for long copies. Fine for moves

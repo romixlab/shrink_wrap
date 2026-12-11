@@ -135,3 +135,64 @@ fn array_vec() {
     );
     // --8<-- [end:array_vec]
 }
+
+mod raw_values {
+    use super::*;
+    use core::convert::Infallible;
+
+    // --8<-- [start:holder]
+    /// A text, or a value of a type that each user of `Detail` picks.
+    #[derive_shrink_wrap(borrowed, ww_repr = unib32, derive(Debug, PartialEq))]
+    pub enum Detail<'i, D = Infallible> {
+        Text(&'i str),
+        Typed(D),
+    }
+
+    /// The type one user picks.
+    #[derive_shrink_wrap(borrowed, ww_repr = unib32, derive(Debug, PartialEq))]
+    pub enum PinDetail {
+        OwnUsb,
+        Led { index: u8 },
+    }
+    // --8<-- [end:holder]
+
+    #[test]
+    fn a_relay_passes_the_value_on() {
+        // --8<-- [start:relay]
+        let mut buf = [0u8; 16];
+        let sent = Detail::Typed(PinDetail::Led { index: 3 })
+            .to_ww_bytes(&mut buf)
+            .unwrap()
+            .to_vec();
+
+        // A relay built without `PinDetail` keeps the value as bytes and writes them on unchanged.
+        let relayed = Detail::<RawUnsized>::from_ww_bytes(&sent).unwrap();
+        let mut out = [0u8; 16];
+        assert_eq!(relayed.to_ww_bytes(&mut out).unwrap(), &sent[..]);
+
+        // A reader that knows the type decodes the bytes.
+        let Detail::Typed(raw) = relayed else {
+            panic!("a typed detail was sent");
+        };
+        assert_eq!(raw.decode::<PinDetail>(), Ok(PinDetail::Led { index: 3 }));
+        // --8<-- [end:relay]
+
+        // --8<-- [start:bytes]
+        assert_eq!(sent, hex!("10 10 03 02"));
+        assert_eq!(raw.as_slice(), hex!("10 03"));
+        // --8<-- [end:bytes]
+    }
+
+    #[test]
+    fn no_type_refuses_a_typed_value() {
+        let mut buf = [0u8; 16];
+        let sent = Detail::Typed(PinDetail::OwnUsb)
+            .to_ww_bytes(&mut buf)
+            .unwrap();
+        // --8<-- [start:infallible]
+        // `Detail` without a type reads a text, and refuses a typed value as one of a later version.
+        let read = Detail::<Infallible>::from_ww_bytes(sent);
+        assert_eq!(read, Err(ShrinkWrapError::EnumFutureVersionOrMalformedData));
+        // --8<-- [end:infallible]
+    }
+}

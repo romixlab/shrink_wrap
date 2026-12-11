@@ -79,7 +79,11 @@ pub use traits::{
 pub mod alloc;
 pub mod any_on_stack;
 pub mod nib;
+pub mod raw_unsized;
 pub mod series;
+pub use raw_unsized::RawUnsized;
+#[cfg(feature = "std")]
+pub use raw_unsized::RawUnsizedOwned;
 pub mod tail_bytes;
 pub use series::Series;
 #[cfg(feature = "std")]
@@ -248,6 +252,9 @@ pub mod prelude {
     #[cfg(feature = "std")]
     pub use crate::option_any_vec::OptionAnyVecBuilderOwned;
     pub use crate::option_any_vec::{OptionAnyVec, OptionAnyVecBuilder};
+    pub use crate::raw_unsized::RawUnsized;
+    #[cfg(feature = "std")]
+    pub use crate::raw_unsized::RawUnsizedOwned;
     pub use crate::ref_box::RefBox;
     #[cfg(feature = "std")]
     pub use crate::ref_vec::RefVecBuilderOwned;

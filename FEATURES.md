@@ -47,6 +47,11 @@ for humans and AI agents alike.
 - ✅ **SW-9 `TailBytes` / `TailBytesOwned`**: bytes that take up the rest of the buffer, written without a size; only
   valid as the last item. Generated API code puts them in place of byte slices, e.g. for return values and
   property values.
+- ✅ **SW-89 `RawUnsized` / `RawUnsizedOwned`**: the bytes of one `Unsized` value, kept undecoded, in place of a
+  type parameter the reader does not know; the same bytes as the typed value (the value's own lengths are inside its
+  span). `decode` / `encode` refuse a type that is not `Unsized` at compile time. Serdes impls for `Infallible`
+  (`Unsized`, never written, read as a later version), the default of such a parameter. For WireWeaver's typed
+  common-error details (STD-118). See `docs/raw_values.md`, `shrink_wrap/tests/raw_unsized.rs`.
 - ✅ **SW-10 `EitherAnyVec`**: zero-copy, no-alloc array of `Either` elements of any types, with the L/R flags packed
   in groups of 8 instead of padding each element. Packs e.g. a list of `Result`s tightly; used for multi-read
   and multi-call results (only multi-read exists so far).

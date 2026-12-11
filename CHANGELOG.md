@@ -86,6 +86,7 @@ Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
 
 ### 🚀 Features
 
+- `RawUnsized` and `RawUnsizedOwned` keep one `Unsized` value as its bytes, readable later; `Infallible` implements serdes (SW-89).
 - `SeriesColumns::open`: the cursors of a group already validated, values not checked again and, without `end`, the last column not walked; `Series::iter` uses it, so iterating a decoded `Series<u32>` costs what it did before SW-87 to within 3 % (Cortex-M3) instead of 47 % more. Structs, enums, tuples, arrays, `Option` and the leaves implement it (`EnumTags::open`, `OpaqueField::open`, `StructExtent::knows_end`); hand-written impls get a default that calls `skim`.
 - `SeriesColumns::validate_group`: validates a group like `skim` without keeping the cursors, part by part in structs, enums, tuples, arrays and `Option` (derived and built in), which deserializing a `Series` uses (SW-87). Hand-written impls get a default that calls `skim`.
 - `TailBytes` is `Clone` and `Copy`, so borrowed types holding it can derive `Clone` (a request rewritten by a mount forwarder).

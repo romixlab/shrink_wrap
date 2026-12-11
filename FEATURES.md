@@ -51,7 +51,7 @@ for humans and AI agents alike.
   type parameter the reader does not know; the same bytes as the typed value (the value's own lengths are inside its
   span). `decode` / `encode` refuse a type that is not `Unsized` at compile time. Serdes impls for `Infallible`
   (`Unsized`, never written, read as a later version), the default of such a parameter. For WireWeaver's typed
-  common-error details (STD-118). See `docs/raw_values.md`, `shrink_wrap/tests/raw_unsized.rs`.
+  common-error details (STD-138). See `docs/raw_values.md`, `shrink_wrap/tests/raw_unsized.rs`.
 - ✅ **SW-10 `EitherAnyVec`**: zero-copy, no-alloc array of `Either` elements of any types, with the L/R flags packed
   in groups of 8 instead of padding each element. Packs e.g. a list of `Result`s tightly; used for multi-read
   and multi-call results (only multi-read exists so far).

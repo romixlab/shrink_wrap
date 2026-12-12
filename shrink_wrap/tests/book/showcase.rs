@@ -150,6 +150,16 @@ mod numbers {
         assert_eq!(INib32(-4).to_ww_bytes(&mut buf).unwrap(), [0x70]); // the most for 1 nibble
         assert_eq!(INib32(4).to_ww_bytes(&mut buf).unwrap(), [0x81]); // 2 nibbles
         // --8<-- [end:inib]
+        // --8<-- [start:char]
+        assert_eq!('a'.to_ww_bytes(&mut buf).unwrap(), [0x9c, 0x10]); // U+0061, 3 nibbles
+        assert_eq!('α'.to_ww_bytes(&mut buf).unwrap(), [0x9e, 0xe1]); // U+03B1, 4 nibbles
+        assert_eq!('😀'.to_ww_bytes(&mut buf).unwrap(), [0x88, 0x8b, 0xf3]); // U+1F600, 6 nibbles
+        // a surrogate is not a scalar value
+        assert_eq!(
+            char::from_ww_bytes(&[0x88, 0x8c, 0xd1]),
+            Err(ShrinkWrapError::InvalidChar)
+        );
+        // --8<-- [end:char]
     }
 
     #[test]

@@ -276,6 +276,44 @@ impl Display for INib32 {
     }
 }
 
+// A `char` is the UNib32 of its scalar value: 1 nibble for U+0000..U+0007, 3 for ASCII letters, 7 at most.
+impl SerializeShrinkWrap for char {
+    const ELEMENT_SIZE: ElementSize = ElementSize::SelfDescribing;
+    const PUSHES_LEN: bool = false;
+    const MAX_SIZE: Option<crate::max_size::MaxSize> = Some(crate::max_size::MaxSize::nibbles(
+        UNib32(char::MAX as u32).len_nibbles(),
+    ));
+
+    fn ser_shrink_wrap(&self, wr: &mut BufWriter) -> Result<(), Error> {
+        UNib32(*self as u32).write_forward(wr)
+    }
+}
+
+#[cfg(feature = "std")]
+impl crate::SerializeShrinkWrapOwned for char {
+    const ELEMENT_SIZE: ElementSize = ElementSize::SelfDescribing;
+
+    fn ser_shrink_wrap_owned(&self, wr: &mut crate::BufWriterOwned) -> Result<(), Error> {
+        wr.write_char(*self)
+    }
+}
+
+impl<'i> DeserializeShrinkWrap<'i> for char {
+    const ELEMENT_SIZE: ElementSize = ElementSize::SelfDescribing;
+
+    fn des_shrink_wrap<'di>(rd: &'di mut BufReader<'i>) -> Result<Self, Error> {
+        rd.read_char()
+    }
+}
+
+impl DeserializeShrinkWrapOwned for char {
+    const ELEMENT_SIZE: ElementSize = ElementSize::SelfDescribing;
+
+    fn des_shrink_wrap_owned(rd: &mut BufReader<'_>) -> Result<Self, Error> {
+        rd.read_char()
+    }
+}
+
 #[cfg(test)]
 mod test {
     use crate::nib32::{INib32, UNib32, unzigzag32, zigzag32};
@@ -484,6 +522,77 @@ mod test {
         assert_eq!(num, INib32(-123));
     }
 
+    /// The nibbles a value takes: what is written, and its `MAX_SIZE`'s bound.
+    fn char_nibbles(c: char) -> usize {
+        let mut buf = [0u8; 8];
+        let mut wr = BufWriter::new(&mut buf);
+        c.ser_shrink_wrap(&mut wr).unwrap();
+        8 * 2 - wr.nibbles_left()
+    }
+
+    #[test]
+    fn char_round_trip() {
+        for c in ['a', '\u{3b1}', '\u{4e2d}', '\u{1f600}', '\u{10ffff}', '\0'] {
+            let mut buf = [0u8; 8];
+            let bytes = c.to_ww_bytes(&mut buf).unwrap();
+            assert_eq!(char::from_ww_bytes(bytes), Ok(c));
+            assert_eq!(char::from_ww_bytes_owned(bytes), Ok(c));
+            let owned = c.to_ww_bytes_owned().unwrap();
+            assert_eq!(owned, bytes);
+            // the same bytes as the UNib32 of the scalar value
+            let mut buf2 = [0u8; 8];
+            assert_eq!(UNib32(c as u32).to_ww_bytes(&mut buf2).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn char_sizes_in_nibbles() {
+        assert_eq!(char_nibbles('a'), 3);
+        assert_eq!(char_nibbles('\u{3b1}'), 4);
+        assert_eq!(char_nibbles('\u{1f600}'), 6);
+        assert_eq!(char_nibbles(char::MAX), 7);
+        assert_eq!(
+            <char as SerializeShrinkWrap>::MAX_SIZE,
+            Some(crate::max_size::MaxSize::nibbles(7))
+        );
+    }
+
+    #[test]
+    fn char_refuses_non_scalar_values() {
+        for v in [0xd800, 0xdfff, 0x11_0000, u32::MAX] {
+            let mut buf = [0u8; 8];
+            let bytes = UNib32(v).to_ww_bytes(&mut buf).unwrap();
+            assert_eq!(
+                char::from_ww_bytes(bytes),
+                Err(Error::InvalidChar),
+                "{v:#x}"
+            );
+            assert_eq!(
+                char::from_ww_bytes_owned(bytes),
+                Err(Error::InvalidChar),
+                "{v:#x}"
+            );
+        }
+        // the neighbours of the surrogate range are scalar values
+        for v in [0xd7ff, 0xe000, 0x10_ffff] {
+            let mut buf = [0u8; 8];
+            let bytes = UNib32(v).to_ww_bytes(&mut buf).unwrap();
+            assert_eq!(char::from_ww_bytes(bytes).map(u32::from), Ok(v));
+        }
+    }
+
+    #[test]
+    fn char_convenience_methods() {
+        let mut buf = [0u8; 8];
+        let mut wr = BufWriter::new(&mut buf);
+        wr.write_char('\u{3b1}').unwrap();
+        wr.write_unib32(0xd800).unwrap();
+        let buf = wr.finish().unwrap();
+        let mut rd = BufReader::new(buf);
+        assert_eq!(rd.read_char(), Ok('\u{3b1}'));
+        assert_eq!(rd.read_char(), Err(Error::InvalidChar));
+    }
+
     proptest::proptest! {
         #[test]
         fn zigzag32_round_trip(num in proptest::prelude::any::<i32>()) {
@@ -504,6 +613,13 @@ mod test {
         fn inib32_owned_round_trip(num in proptest::prelude::any::<i32>()) {
             let bytes = INib32(num).to_ww_bytes_owned().unwrap();
             proptest::prop_assert_eq!(INib32::from_ww_bytes_owned(&bytes), Ok(INib32(num)));
+        }
+
+        #[test]
+        fn char_round_trip_any(c in proptest::prelude::any::<char>()) {
+            let bytes = c.to_ww_bytes_owned().unwrap();
+            proptest::prop_assert_eq!(char::from_ww_bytes_owned(&bytes), Ok(c));
+            proptest::prop_assert_eq!(char::from_ww_bytes(&bytes), Ok(c));
         }
     }
 }

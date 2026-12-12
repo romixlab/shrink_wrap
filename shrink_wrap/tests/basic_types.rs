@@ -123,6 +123,51 @@ fn ivlq_fields() {
 }
 
 #[test]
+fn char_fields() {
+    #[derive_shrink_wrap(borrowed, final_structure, derive(Debug, PartialEq))]
+    struct S {
+        flag: bool,
+        letter: char,
+        alpha: char,
+    }
+
+    let mut scratch = [0u8; 8];
+    let s = S {
+        flag: true,
+        letter: 'a',
+        alpha: '\u{3b1}',
+    };
+    let bytes = s.to_ww_bytes(&mut scratch).unwrap();
+    // the flag, 3 bits of padding to the nibble, then UNib32(0o141) and UNib32(0o1661)
+    assert_eq!(bytes, hex!("89 c1 9e e1"));
+    assert_eq!(S::from_ww_bytes(bytes).unwrap(), s);
+
+    // a surrogate where `alpha` is: the whole read fails, nothing is replaced
+    let bad = hex!("89 c1 88 8c d1");
+    assert_eq!(S::from_ww_bytes(&bad), Err(ShrinkWrapError::InvalidChar));
+}
+
+#[test]
+fn char_in_option_and_list() {
+    #[derive_shrink_wrap(owned(feature = "std"), derive(Debug, PartialEq))]
+    struct S<'i> {
+        maybe: Option<char>,
+        text: RefVec<'i, char>,
+    }
+
+    let s = SOwned {
+        maybe: Some('\u{1f600}'),
+        text: vec!['a', '\u{4e2d}', '\u{10ffff}'],
+    };
+    let bytes = s.to_ww_bytes_owned().unwrap();
+    assert_eq!(SOwned::from_ww_bytes_owned(&bytes).unwrap(), s);
+    let borrowed = S::from_ww_bytes(&bytes).unwrap();
+    assert_eq!(borrowed.maybe, Some('\u{1f600}'));
+    let text: Vec<char> = borrowed.text.iter().map(|c| c.unwrap()).collect();
+    assert_eq!(text, s.text);
+}
+
+#[test]
 fn uvlq32_backfill_first_field() {
     #[derive_shrink_wrap(borrowed, derive(Debug, PartialEq))]
     struct Message<'i> {

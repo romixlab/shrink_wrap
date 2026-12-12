@@ -84,6 +84,14 @@ So small negative numbers cost as little as small positive ones:
 --8<-- "shrink_wrap/tests/book/showcase.rs:inib"
 ```
 
+A `char` is the `UNib32` of its Unicode scalar value. An ASCII letter takes 3 nibbles, a Greek letter 4, and an
+emoji 6; no character takes more than 7. Reading a surrogate (`0xD800..=0xDFFF`) or a value above `0x10FFFF` fails
+with `Error::InvalidChar`, and the reader never replaces such a value with another character:
+
+```rust
+--8<-- "shrink_wrap/tests/book/showcase.rs:char"
+```
+
 ## Numbers by the byte
 
 For numbers that are usually large, `UVlq32` is the byte-based alternative. It is a big-endian variable-length

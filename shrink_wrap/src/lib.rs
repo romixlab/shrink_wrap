@@ -150,6 +150,8 @@ pub enum Error {
     /// [BufReader::DEFAULT_MAX_DEPTH]): a recursive type read from data that is malformed, or made to overflow the
     /// stack.
     NestingTooDeep,
+    /// A `char` read as a scalar value that is not one: a surrogate (`0xD800..=0xDFFF`) or above `0x10FFFF`.
+    InvalidChar,
 }
 
 // Not `#[derive(Debug)]` (SW-69): the variant names it would print are ~450 B of flash on a target that never
@@ -192,6 +194,7 @@ impl Debug for Error {
             OptionAnyVecWrongSlot => "OptionAnyVecWrongSlot",
             OptionAnyVecUnknownSlot => "OptionAnyVecUnknownSlot",
             NestingTooDeep => "NestingTooDeep",
+            InvalidChar => "InvalidChar",
         };
         f.write_str(name)
     }

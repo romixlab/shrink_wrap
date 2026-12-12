@@ -418,6 +418,13 @@ impl<'i> BufReader<'i> {
         Ok(value)
     }
 
+    /// Align to nibble and read a `char`, the UNib32 of its scalar value. A surrogate (`0xD800..=0xDFFF`) or a
+    /// value above `0x10FFFF` is [Error::InvalidChar].
+    pub fn read_char(&mut self) -> Result<char, Error> {
+        let value = UNib32::read_forward(self)?.0;
+        char::from_u32(value).ok_or(Error::InvalidChar)
+    }
+
     /// Align to byte and read a number encoded with UVlq32 encoding (big endian VLQ).
     pub fn read_uvlq32(&mut self) -> Result<u32, Error> {
         let value = UVlq32::read_forward(self)?.0;

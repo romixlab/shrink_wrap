@@ -790,6 +790,11 @@ impl<'i> BufWriter<'i> {
         INib32(val).write_forward(self)
     }
 
+    /// Write a `char` as the UNib32 of its scalar value: 1 nibble to 7 nibbles, alignment of 4 bits.
+    pub fn write_char(&mut self, val: char) -> Result<(), Error> {
+        UNib32(val as u32).write_forward(self)
+    }
+
     /// Write u32 in UVlq32 encoding (big endian VLQ). It will take from 1 byte to 5 bytes in the buffer,
     /// depending on the number. Alignment of 1 byte is used.
     pub fn write_uvlq32(&mut self, val: u32) -> Result<(), Error> {

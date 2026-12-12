@@ -130,7 +130,7 @@ per value, unlike a `BufWriter` without the `len32` feature.
 
 ## Alignment
 
-`bool`, `U1`..`U64` and `I2`..`I64` are bit-aligned, `Nibble`, `UNib32` and `INib32` nibble-aligned, everything else
+`bool`, `U1`..`U64` and `I2`..`I64` are bit-aligned, `Nibble`, `UNib32`, `INib32` and `char` nibble-aligned, everything else
 byte-aligned. Byte arrays, strings and `Unsized` values are all byte-aligned, to keep the code and the computations
 small.
 

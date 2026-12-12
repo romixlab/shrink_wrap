@@ -73,6 +73,31 @@ and a full one packs its strings back to back:
 --8<-- "shrink_wrap/tests/book/showcase.rs:flag_bytes"
 ```
 
+## A set of enum variants
+
+An `EnumSet<E>` from the `enumset` crate is a set of the variants of a unit-only enum `E`. The `enumset` feature of
+shrink_wrap turns it on. On the wire, the set is the `UNib32` of its bit mask, where bit `n` is the variant with
+discriminant `n`. An empty set takes one nibble, and every 3 bits up to the highest variant in the set take one more:
+
+```rust
+--8<-- "shrink_wrap/tests/enum_set.rs:bytes"
+```
+
+The mask is no longer than a count of variants followed by one bit per variant, for enums of up to 24 variants. For
+example, all 8 bits of an 8-variant set take 3 nibbles as a mask, while a count and 8 bits take 2 nibbles and a byte.
+The mask holds 32 bits, so every discriminant of `E` is at most 31. An enum with a larger one fails to compile.
+
+A newer version of `E` may add variants at the end. An older reader drops the bits it doesn't know and reads the rest,
+which is not an error. To see those bits, read the field as `EnumSetWithUnknown<E>` instead. It has the same bytes,
+keeps the unknown bits, and writes them back when the value is forwarded. An enum's `#[future_version]` variant keeps
+a discriminant the reader doesn't know in the same way:
+
+```rust
+--8<-- "shrink_wrap/tests/enum_set.rs:newer"
+```
+
+Reordering or removing variants changes what a bit means, so both changes break readers of the old version.
+
 ## Lengths at the back
 
 A value of unfixed size doesn't write its length where it starts. The length goes to the back of the buffer as a

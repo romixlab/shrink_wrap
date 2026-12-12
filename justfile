@@ -29,6 +29,8 @@ test-all: check
     cargo nextest run --workspace --no-fail-fast
     # the writer with 4-byte length slots: its own tests, and every test that is not sized for 2-byte ones
     cargo nextest run -p shrink_wrap --features len32 --no-fail-fast
+    # `EnumSet<E>` behind its feature: the module's and its integration test
+    cargo nextest run -p shrink_wrap --features enumset --no-fail-fast -E 'binary(enum_set) | test(/enum_set::/)'
     # nextest does not run doctests
     cargo test --workspace --doc -q
     just fuzz-smoke
@@ -37,7 +39,7 @@ test-all: check
 # the size bench's firmware images
 check:
     cargo check -p shrink_wrap --no-default-features --target thumbv6m-none-eabi
-    cargo check -p shrink_wrap --no-default-features --features fast-io,refused,defmt,serde --target thumbv7em-none-eabihf
+    cargo check -p shrink_wrap --no-default-features --features fast-io,refused,defmt,serde,enumset --target thumbv7em-none-eabihf
     cargo check -p shrink_wrap --no-default-features --features fast-io,len32 --target riscv32i-unknown-none-elf
     cargo +{{ nightly }} check -p shrink_wrap --features optimize-speed
     cd size_bench/fw && cargo check --features busgen --target thumbv6m-none-eabi

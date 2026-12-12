@@ -55,6 +55,10 @@ for humans and AI agents alike.
 - ✅ **SW-90 `char`**: a Unicode scalar value as the `UNib32` of its code point, 1 to 7 nibbles (3 for ASCII).
   A surrogate or a value above `0x10FFFF` reads as `Error::InvalidChar`. `BufWriter::write_char`,
   `BufReader::read_char`. See `docs/showcase.md#numbers-by-the-nibble`, `shrink_wrap/src/nib32.rs`.
+- ✅ **SW-91 `EnumSet<E>`**: feature `enumset`, the `UNib32` of the bit mask (bit n = discriminant n), at most 32
+  variants (a larger discriminant fails to compile). An older reader drops a newer writer's bits;
+  `enum_set::EnumSetWithUnknown<E>` reads the same bytes, keeps them and writes them back. See
+  `docs/showcase_flags.md#a-set-of-enum-variants`, `shrink_wrap/tests/enum_set.rs`.
 - ✅ **SW-10 `EitherAnyVec`**: zero-copy, no-alloc array of `Either` elements of any types, with the L/R flags packed
   in groups of 8 instead of padding each element. Packs e.g. a list of `Result`s tightly; used for multi-read
   and multi-call results (only multi-read exists so far).

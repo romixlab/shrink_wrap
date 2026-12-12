@@ -130,9 +130,9 @@ per value, unlike a `BufWriter` without the `len32` feature.
 
 ## Alignment
 
-`bool`, `U1`..`U64` and `I2`..`I64` are bit-aligned, `Nibble`, `UNib32`, `INib32` and `char` nibble-aligned, everything else
-byte-aligned. Byte arrays, strings and `Unsized` values are all byte-aligned, to keep the code and the computations
-small.
+`bool`, `U1`..`U64` and `I2`..`I64` are bit-aligned, `Nibble`, `UNib32`, `INib32`, `char` and `EnumSet<E>`
+nibble-aligned, everything else byte-aligned. Byte arrays, strings and `Unsized` values are all byte-aligned, to keep
+the code and the computations small.
 
 A list aligns as its elements do. An empty list (`Vec<u8>` / `RefVec<u8>` included) therefore writes only its length
 in the FIFO and no alignment. A field after it that starts mid-byte shares the byte of the field before the list. A

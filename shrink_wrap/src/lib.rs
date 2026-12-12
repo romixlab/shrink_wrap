@@ -60,6 +60,8 @@ pub mod ref_vec;
 pub use ref_vec::RefVecBuilderOwned;
 pub use ref_vec::{RefVec, RefVecBuilder, RefVecIter};
 pub mod either_any_vec;
+#[cfg(feature = "enumset")]
+pub mod enum_set;
 pub mod fixed_layout;
 pub mod head_tail;
 pub mod option_any_vec;

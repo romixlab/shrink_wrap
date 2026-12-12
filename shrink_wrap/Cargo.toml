@@ -30,18 +30,22 @@ optimize-speed = []
 # 65_535 bytes, for 2 more bytes of buffer per waiting length (`MAX_SIZE` counts them). Same bytes on the wire
 len32 = []
 serde = ["dep:serde"]
+# `enumset::EnumSet<E>` as a built-in type, the UNib32 of its bit mask, and `enum_set::EnumSetWithUnknown<E>`
+enumset = ["dep:enumset"]
 
 defmt = ["dep:defmt"]
 
 [dependencies]
 defmt = { workspace = true, optional = true }
 either.workspace = true
+enumset = { workspace = true, optional = true }
 pastey.workspace = true
 serde = { workspace = true, optional = true }
 shrink_wrap_derive.workspace = true
 
 [dev-dependencies]
 book_outputs.workspace = true
+enumset.workspace = true
 hex-literal.workspace = true
 proptest.workspace = true
 serde = { workspace = true, features = ["std"] }

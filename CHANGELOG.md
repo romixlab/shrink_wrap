@@ -86,6 +86,7 @@ Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
 
 ### 🚀 Features
 
+- Feature `enumset`: `EnumSet<E>` is the `UNib32` of its mask; `EnumSetWithUnknown<E>` keeps a newer writer's bits (SW-91).
 - `char` is a built-in type: the `UNib32` of its scalar value; a non-scalar read is the new `Error::InvalidChar` (SW-90).
 - `RawUnsized` and `RawUnsizedOwned` keep one `Unsized` value as its bytes, readable later; `Infallible` implements serdes (SW-89).
 - `SeriesColumns::open`: the cursors of a group already validated, values not checked again and, without `end`, the last column not walked; `Series::iter` uses it, so iterating a decoded `Series<u32>` costs what it did before SW-87 to within 3 % (Cortex-M3) instead of 47 % more. Structs, enums, tuples, arrays, `Option` and the leaves implement it (`EnumTags::open`, `OpaqueField::open`, `StructExtent::knows_end`); hand-written impls get a default that calls `skim`.

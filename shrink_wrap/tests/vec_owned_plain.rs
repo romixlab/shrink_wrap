@@ -5,6 +5,47 @@
 
 use shrink_wrap::prelude::*;
 use shrink_wrap::{BufReader, BufWriterOwned, ElementSize, Error};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+/// The system allocator, keeping the size of the largest allocation asked for since [Largest::reset]. nextest runs
+/// each test in a process of its own, so only the test that resets it reads it.
+struct Largest;
+
+static LARGEST: AtomicUsize = AtomicUsize::new(0);
+
+impl Largest {
+    fn reset() {
+        LARGEST.store(0, Ordering::SeqCst);
+    }
+
+    fn get() -> usize {
+        LARGEST.load(Ordering::SeqCst)
+    }
+}
+
+// SAFETY: every call is forwarded to `System` unchanged; the counter has no effect on the memory handed out.
+unsafe impl GlobalAlloc for Largest {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        LARGEST.fetch_max(layout.size(), Ordering::SeqCst);
+        // SAFETY: the caller's contract for `alloc` is passed on as it is
+        unsafe { System.alloc(layout) }
+    }
+
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        // SAFETY: `ptr` was allocated by `System` with `layout`, through `alloc` or `realloc` above
+        unsafe { System.dealloc(ptr, layout) }
+    }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        LARGEST.fetch_max(new_size, Ordering::SeqCst);
+        // SAFETY: the caller's contract for `realloc` is passed on as it is
+        unsafe { System.realloc(ptr, layout, new_size) }
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: Largest = Largest;
 
 /// `Vec<T>` as it was read before SW-92, and still is for every other `T`: the count, then every element.
 struct PassVec<T>(Vec<T>);
@@ -362,18 +403,39 @@ fn huge_count_of_other_types_does_not_allocate_it() {
 
 #[test]
 fn reserve_covers_a_list_of_sized_elements() {
-    // a list of `Sized` elements gets all of its capacity up front
-    let values: Vec<(u16, bool)> = (0..100).map(|i| (i, i % 3 == 0)).collect();
+    // a list of `Sized` elements no larger in memory than on the wire gets all of its capacity up front
+    let values: Vec<(u16, u16)> = (0..100).map(|i| (i, i * 3)).collect();
     let bytes = values.to_ww_bytes_owned().unwrap();
-    let back = Vec::<(u16, bool)>::from_ww_bytes_owned(&bytes).unwrap();
+    let back = Vec::<(u16, u16)>::from_ww_bytes_owned(&bytes).unwrap();
     assert_eq!(back, values);
     assert_eq!(back.capacity(), values.len());
-    // bit-packed elements: 8 per byte
+    // bit-packed elements, 8 per byte: the reserve stops at the input's size in bytes, the list grows past it
     let flags: Vec<bool> = (0..77).map(|i| i % 5 == 0).collect();
     let bytes = flags.to_ww_bytes_owned().unwrap();
     let back = Vec::<bool>::from_ww_bytes_owned(&bytes).unwrap();
     assert_eq!(back, flags);
-    assert_eq!(back.capacity(), flags.len());
+}
+
+#[test]
+fn reserve_is_bounded_by_the_input_size() {
+    // A large input with a huge count of a large unsized element: the reserve would be bits_left * size_of::<T>()
+    // (about 450 MB here) if every element were assumed to take one bit. No allocation may be larger than the input.
+    let input_len = 1 << 20;
+    for count in [0x10_0000, 0x1000_0000, u32::MAX as usize] {
+        let mut wr = BufWriterOwned::new();
+        wr.write_rev_len(count).unwrap();
+        wr.write_raw_slice(&vec![0xA5; input_len]).unwrap();
+        let buf = wr.finish_and_take().unwrap();
+        Largest::reset();
+        let res = Vec::<BigOwned>::from_ww_bytes_owned(&buf);
+        let largest = Largest::get();
+        assert!(res.is_err(), "{count}");
+        assert!(
+            largest <= buf.len(),
+            "count {count}: an allocation of {largest} bytes for {} bytes of input",
+            buf.len()
+        );
+    }
 }
 
 #[derive_shrink_wrap(owned, derive(Debug, PartialEq, Clone))]

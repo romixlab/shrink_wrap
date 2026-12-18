@@ -82,16 +82,20 @@ fn read_plain_list<'i>(rd: &mut BufReader<'i>, count: usize, size: usize) -> Opt
     }
 }
 
-/// How many elements of `T` to reserve for a list of `count` read from `rd`: never more than the bits left could
-/// hold, so a count from untrusted input does not allocate more than the input is worth. An element takes
-/// `size_bits` bits when it is `Sized` and at least one bit otherwise; the pass grows the list past this where an
-/// element reads nothing (a zero-sized one does not allocate anyway).
+/// How many elements of `T` to reserve for a list of `count` read from `rd`, bounded by the input on two counts,
+/// as the count comes from untrusted input: no more elements than the bits left could hold (an element takes
+/// `size_bits` bits when it is `Sized`, at least one otherwise), and no more memory than the input's size in bytes.
+/// The pass grows the list past this where the input holds more (bit-packed or large elements); a zero-sized
+/// element does not allocate anyway.
 fn capacity_max<T: DeserializeShrinkWrapOwned>(rd: &BufReader<'_>, count: usize) -> usize {
     let element_bits = match T::ELEMENT_SIZE {
         ElementSize::Sized { size_bits } => size_bits.max(1),
         _ => 1,
     };
-    count.min(rd.bits_left() / element_bits)
+    let bits_left = rd.bits_left();
+    let by_bits = bits_left / element_bits;
+    let by_memory = bits_left.div_ceil(8) / size_of::<T>().max(1);
+    count.min(by_bits).min(by_memory)
 }
 
 impl SerializeShrinkWrap for String {

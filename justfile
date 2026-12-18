@@ -4,7 +4,7 @@ jobs := ""
 export CARGO_BUILD_JOBS := if jobs != "" { jobs } else { env_var_or_default('CARGO_BUILD_JOBS', num_cpus()) }
 export NEXTEST_TEST_THREADS := if jobs != "" { jobs } else { env_var_or_default('NEXTEST_TEST_THREADS', 'num-cpus') }
 
-fuzz_targets := "tail-size ref-vec latched option-any-vec series-columns series-type nesting"
+fuzz_targets := "tail-size ref-vec latched option-any-vec series-columns series-type nesting vec-owned"
 # cargo-fuzz defaults its fuzz target to the triple its own binary was built for; a
 # prebuilt cargo-fuzz release (taiki-e/install-action's cargo-binstall fallback uses
 # one) is a static musl build, so that default becomes a musl target this host never
@@ -83,8 +83,8 @@ fuzz-install:
     cargo install cargo-fuzz
 
 # Fuzz one target for SECONDS (empty: until stopped): tail-size (SW-22), ref-vec (SW-37), latched (SW-38),
-# option-any-vec (SW-55), series-columns, series-type, nesting. The corpus it grows (fuzz/corpus) and a crash
-# (fuzz/artifacts) stay out of git
+# option-any-vec (SW-55), series-columns, series-type, nesting, vec-owned (SW-92). The corpus it grows
+# (fuzz/corpus) and a crash (fuzz/artifacts) stay out of git
 [working-directory('fuzz')]
 fuzz target seconds="":
     cargo +{{ nightly }} fuzz run --target {{ fuzz_host_triple }} shrink-wrap-{{ target }} -- -max_len=4096 {{ if seconds == "" { "" } else { "-max_total_time=" + seconds } }}

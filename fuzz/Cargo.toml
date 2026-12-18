@@ -65,3 +65,10 @@ path = "src/shrink_wrap_nesting.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "shrink-wrap-vec-owned"
+path = "src/shrink_wrap_vec_owned.rs"
+test = false
+doc = false
+bench = false

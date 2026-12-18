@@ -4,6 +4,7 @@ members = [
     "book_derive_reference",
     "book_outputs",
     "shrink_wrap",
+    "shrink_wrap_benchmarks",
     "shrink_wrap_derive",
     "size_bench",
 ]

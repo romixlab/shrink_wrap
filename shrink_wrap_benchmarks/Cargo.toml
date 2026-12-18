@@ -1,0 +1,20 @@
+[package]
+name = "shrink_wrap_benchmarks"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Host benchmarks of shrink_wrap's readers: `cargo bench -p shrink_wrap_benchmarks`"
+
+[dependencies]
+shrink_wrap = { workspace = true, features = ["std"] }
+
+[[bench]]
+name = "vec_owned"
+harness = false
+
+[lints]
+workspace = true

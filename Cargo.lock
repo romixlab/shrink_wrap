@@ -635,6 +635,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "shrink_wrap_benchmarks"
+version = "0.1.0"
+dependencies = [
+ "shrink_wrap",
+]
+
+[[package]]
 name = "shrink_wrap_derive"
 version = "0.2.0"
 dependencies = [

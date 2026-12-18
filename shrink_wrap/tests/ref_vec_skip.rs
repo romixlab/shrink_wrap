@@ -118,7 +118,7 @@ fn scope_is_exactly_the_plain_primitives() {
     assert_eq!(<Byte as DeserializeShrinkWrap>::PLAIN_BYTES, None);
     assert_eq!(<Kind as DeserializeShrinkWrap>::PLAIN_BYTES, None);
     for_each_plain!(|T| {
-        assert!(T::PLAIN_BYTES.is_some());
+        assert!(<T as DeserializeShrinkWrap>::PLAIN_BYTES.is_some());
     });
 }
 

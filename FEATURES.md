@@ -152,6 +152,11 @@ for humans and AI agents alike.
   `just fuzz-shrink-wrap-ref-vec`). Costs 50 to 140 bytes of code in a decoder with such a list. Other `Sized` types
   keep the pass on purpose (stride is not `size_bits`, elements are validated there):
   `docs/code_size.md`.
+- ✅ **SW-92 Owned `Vec` of plain numbers in one copy**: an owned `Vec<T>` of the SW-37 types is read with one bounds
+  check and one copy instead of element by element (`Vec<u8>` of 120 KiB: 709 µs → 2 µs on a host), same values,
+  errors and reader state (`shrink_wrap/tests/vec_owned_plain.rs`, `just fuzz vec-owned`,
+  `cargo bench -p shrink_wrap_benchmarks`). Every other `Vec<T>` reserves its count up front, bounded by the bits
+  left in the input. Owned types need `std`: no change to a `no_std` firmware.
 - ✅ **SW-38 Latched reads of `U1`..`U64` / `I2`..`I64` fields**: read like the integers of SW-34, with one error
   check per type (through a hidden `DeserializeShrinkWrap::des_shrink_wrap_latch`); a bit-packed struct decodes in
   40 bytes less on RV32IC (886 → 846), 88 on RV32I. Same wire format, results and errors as reading field by field

@@ -86,6 +86,7 @@ Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
 
 ### 🚀 Features
 
+- An owned `Vec` of `u8`..`u128`, `i8`..`i128`, `f32`, `f64` reads in one copy, 120 KiB 350x faster (SW-92).
 - Feature `enumset`: `EnumSet<E>` is the `UNib32` of its mask; `EnumSetWithUnknown<E>` keeps a newer writer's bits (SW-91).
 - `char` is a built-in type: the `UNib32` of its scalar value; a non-scalar read is the new `Error::InvalidChar` (SW-90).
 - `RawUnsized` and `RawUnsizedOwned` keep one `Unsized` value as its bytes, readable later; `Infallible` implements serdes (SW-89).

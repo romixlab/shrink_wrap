@@ -136,6 +136,22 @@ pub trait SerializeShrinkWrapOwned {
 pub trait DeserializeShrinkWrapOwned: Sized {
     const ELEMENT_SIZE: ElementSize;
 
+    /// [DeserializeShrinkWrap::PLAIN_BYTES] for the owned side, with the same promise about
+    /// [des_shrink_wrap_owned](Self::des_shrink_wrap_owned): `Some(n)` only for `u8`..`u128`, `i8`..`i128`, `f32`
+    /// and `f64`, `n` being their size in bytes. An owned `Vec` of them is read with one bounds check and one copy
+    /// instead of element by element (SW-92), through [vec_from_plain_bytes](Self::vec_from_plain_bytes). Leave it
+    /// `None` in every other impl, also in one that forwards `ELEMENT_SIZE` of such a type.
+    #[doc(hidden)]
+    const PLAIN_BYTES: Option<usize> = None;
+
+    /// The values of `bytes`, `n` bytes each, little-endian, for a type whose [PLAIN_BYTES](Self::PLAIN_BYTES) is
+    /// `Some(n)`. `None` in every other impl, and for `bytes` that are not a whole number of values.
+    #[cfg(feature = "std")]
+    #[doc(hidden)]
+    fn vec_from_plain_bytes(_bytes: &[u8]) -> Option<Vec<Self>> {
+        None
+    }
+
     fn des_shrink_wrap_owned(rd: &mut BufReader<'_>) -> Result<Self, Error>;
 
     /// [DeserializeShrinkWrap::des_shrink_wrap_latch] for the owned side, by default
@@ -549,6 +565,17 @@ macro_rules! impl_deserialize {
 
             impl DeserializeShrinkWrapOwned for [<$sign $bits>] {
                 const ELEMENT_SIZE: ElementSize = ElementSize::Sized { size_bits: $bits };
+                // the same promise as on the borrowed side, held by tests/vec_owned_plain.rs
+                const PLAIN_BYTES: Option<usize> = Some($bits / 8);
+
+                #[cfg(feature = "std")]
+                fn vec_from_plain_bytes(bytes: &[u8]) -> Option<Vec<Self>> {
+                    let (values, rest) = bytes.as_chunks::<{ $bits / 8 }>();
+                    if !rest.is_empty() {
+                        return None;
+                    }
+                    Some(values.iter().map(|value| Self::from_le_bytes(*value)).collect())
+                }
 
                 fn des_shrink_wrap_owned(rd: &mut BufReader<'_>) -> Result<Self, Error> {
                     rd.[<read_ $sign $bits>]()

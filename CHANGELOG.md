@@ -5,7 +5,9 @@ shrink_wrap was developed inside the wire_weaver repo from May 2024, moved to it
 moved back into wire_weaver in February 2026, and back to romixlab/shrink_wrap in November 2026 with its history,
 its fuzz targets, its size bench and its docs pages.
 
-## Unreleased
+## [Unreleased]
+
+## [0.2.0] - 2026-12-19
 
 Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
 

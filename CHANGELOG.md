@@ -7,6 +7,15 @@ its fuzz targets, its size bench and its docs pages.
 
 ## [Unreleased]
 
+### ⚠️ Breaking
+
+- `MaxSize` has `ends`, read with `end(start)`, instead of `bits`, `align` and `end_align`. Its constructors stay.
+
+### Fixes
+
+- `MAX_SIZE` counts padding by the exact bit position: a `bool`, a `Nibble` and 12 bytes are 13, not 14.
+- `MAX_SIZE` counts the alignment of an empty evolvable value or string between bits, which it left out.
+
 ## [0.2.0] - 2026-12-19
 
 Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.

@@ -320,7 +320,8 @@ for humans and AI agents alike.
   position (arguments, returns, properties, stream and sink items), visible in introspection
   (`ww_self::Type::MaxLen`), honoured by the dynamic client and Python; raising a bound is compatible, lowering or
   adding one breaking (`ww api check`). `SerializeShrinkWrap::MAX_SIZE: Option<MaxSize>`, the worst-case size of a
-  type whose every part is bounded, feeds API-18. `docs/types.md`, `docs/evolution/rules.md`,
+  type whose every part is bounded, feeds API-18. `MaxSize` tracks the bit position, so padding is counted exactly.
+  `docs/types.md`, `docs/evolution/rules.md`,
   `shrink_wrap/tests/max_len.rs`, `tests/bounded`, `examples_mcu/mcu_qemu` (`qemu-bounded`).
 - ✅ **SW-15 Handle end of buffer when reading evolved fields**: a field with `#[default = ..]` reads as its default
   only when it starts at the end of the data and runs out of it (`Error::is_read_eob`); a truncated or malformed

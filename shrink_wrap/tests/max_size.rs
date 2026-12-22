@@ -245,6 +245,64 @@ fn every_alignment_fits() {
     }
 }
 
+/// 13 bytes in every value: the bool, 3 bits of padding and the nibble fill the first byte.
+#[derive_shrink_wrap(borrowed, derive(Debug, Clone), sized)]
+struct Digit {
+    on: bool,
+    digit: Nibble,
+    count: u64,
+    volts: f32,
+}
+
+#[test]
+fn padding_is_counted_from_the_bit_position() {
+    let digit = Digit {
+        on: true,
+        digit: Nibble::new(9).unwrap(),
+        count: u64::MAX,
+        volts: 1.0,
+    };
+    assert_eq!(fits(&digit), (13, 13));
+    // the same bits in a tuple, and the byte after them
+    assert_eq!(fits(&(true, Nibble::new(1).unwrap(), 0xFFu8)), (2, 2));
+    // a nibble that starts in the second half of a byte ends it, one that starts a byte doesn't
+    let nib = Nibble::new(1).unwrap();
+    assert_eq!(fits(&(nib, nib, 0xFFu8)), (2, 2));
+    assert_eq!(fits(&(nib, nib, nib, 0xFFu8)), (3, 3));
+    // 5 bits, then 3 bits to the next byte
+    assert_eq!(fits(&([true; 5], U3::new(7).unwrap(), 0xFFu8)), (2, 2));
+    // 13 bits of the pair, at the next byte each time: 0 to 13, 16 to 29, 32 to 45
+    let pair = (0xFFu8, [true; 5]);
+    assert_eq!(fits(&[pair; 3]), (6, 6));
+    assert_eq!(fits(&[(true, nib); 5]), (5, 5));
+}
+
+#[test]
+fn a_value_ends_where_its_longest_form_does() {
+    let digit = Digit::MAX_SIZE.unwrap();
+    // it starts with a bool, so bits 0 to 3 lead to the same nibble, and 4 to 7 to the first one of the next byte
+    assert_eq!(digit.ends, [104, 104, 104, 104, 112, 112, 112, 112]);
+    assert_eq!(digit.end(17), 16 + 104);
+    // a long array is as long as its elements one after another
+    let item = <(u8, U3)>::MAX_SIZE;
+    let mut one_by_one = Some(MaxSize::ZERO);
+    for count in 0..40 {
+        assert_eq!(MaxSize::repeat(item, count), one_by_one, "{count}");
+        one_by_one = MaxSize::seq(one_by_one, item);
+    }
+}
+
+#[derive_shrink_wrap(borrowed, derive(Debug, Clone))]
+struct Empty;
+
+#[test]
+fn empty_values_that_align_are_counted() {
+    // an evolvable value and a string start at a byte even when they are empty
+    let (bound, len) = fits(&(true, Empty, true));
+    assert!(len >= 2 && bound >= len, "{bound} vs {len}");
+    fits(&(true, MaxLen::<&str, 0>::new("").unwrap(), [true; 8]));
+}
+
 #[derive_shrink_wrap(borrowed, derive(Debug, Clone))]
 struct Unbounded<'i> {
     a: u8,

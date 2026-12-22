@@ -241,11 +241,17 @@ impl<'i> CGItemStruct<'i> {
         // the header is never longer than the dense mode's: a mode nibble, `UNib32` slot count, a bit per slot
         let len = slots.last().map_or(0, |last| last + 1);
         let len_nibbles = (32 - len.leading_zeros()).div_ceil(3).max(1) as usize;
-        let header_bits = 4 + 4 * len_nibbles + len as usize;
+        let (header_nibbles, slot_bits) = (1 + len_nibbles, len as usize);
         let max_size_ty = cp.item(quote! { MaxSize });
         let fields_max_size = Type::seq_max_size(self.fields.iter().map(|f| &f.ty), cp);
         let max_size = quote! {
-            #max_size_ty::seq(Some(#max_size_ty::bits(#header_bits)), #fields_max_size)
+            #max_size_ty::seq(
+                #max_size_ty::seq(
+                    Some(#max_size_ty::nibbles(#header_nibbles)),
+                    Some(#max_size_ty::bits(#slot_bits)),
+                ),
+                #fields_max_size,
+            )
         };
         serdes_scaffold(
             struct_name,

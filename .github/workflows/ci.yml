@@ -1,147 +1,79 @@
 name: CI
 
-# clippy and rustdoc use --all-features to cover feature gated code. Tests can't: with `defmt` enabled, host test
-# binaries fail to link, as there is no defmt global logger.
+# The standard workflow, the same in every repository: `lint` runs `just lint`, `test` runs `just test`, so a PC and
+# CI run the same recipe. The toolchain is rust-toolchain.toml's; tools are prebuilt binaries at the versions named
+# here. Jobs beyond these two have their own names below them.
 
 on:
+  push:
+    branches: [main, next]
+  pull_request:
   merge_group:
   workflow_dispatch:
   workflow_call:
-  pull_request:
-  push:
-    branches: [main]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  fmt:
-    name: rustfmt
+  lint:
+    name: just lint
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
-          components: rustfmt
-          cache: false
-      - run: cargo fmt --all --check
-
-  cargo-sort:
-    name: cargo sort
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-sort
-      # --grouped keeps the blank line separated groups in [workspace.dependencies]
-      - run: cargo sort --workspace --grouped --check
-
-  typos:
-    name: typos
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: crate-ci/typos@v1
-
-  clippy:
-    name: clippy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
-        with:
-          components: clippy
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-
-  doc:
-    name: rustdoc
-    runs-on: ubuntu-latest
-    env:
-      RUSTDOCFLAGS: -D warnings
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
-      - run: cargo doc --workspace --no-deps --all-features
+          tool: just@1.59.0,cargo-sort@2.1.5,typos@1.52.2
+      - run: just lint
 
   test:
-    name: test
+    name: just test
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
-      - uses: taiki-e/install-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+      # the fuzz smoke run, `optimize-speed` and size_bench/fw build on the nightly
+      - run: rustup toolchain install nightly-2026-11-19 --profile minimal --component rust-src,llvm-tools --target thumbv6m-none-eabi
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
-          tool: cargo-nextest
-      # the C readers of fixed_layout and head_tail types are built with the runner's cc and run here too
-      - run: cargo nextest run --workspace --all-targets --profile ci
-      # nextest does not run doctests
-      - run: cargo test --workspace --doc
-
-  c-readers:
-    name: C readers
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: just
-      - run: just lint-c
-
-  no-std:
-    name: no_std builds
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
-        with:
-          target: thumbv6m-none-eabi,thumbv7em-none-eabihf,riscv32i-unknown-none-elf
-      - run: cargo check -p shrink_wrap --no-default-features --target thumbv6m-none-eabi
-      - run: cargo check -p shrink_wrap --no-default-features --features fast-io,refused,defmt,serde --target thumbv7em-none-eabihf
-      - run: cargo check -p shrink_wrap --no-default-features --features fast-io --target riscv32i-unknown-none-elf
+          tool: just@1.59.0,cargo-nextest@0.9.151,cargo-fuzz@0.13.2
+      - run: just test
 
   miri:
     name: miri
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
           toolchain: nightly-2026-11-19
           components: miri, rust-src
           cache: false
-      - run: cargo +nightly-2026-11-19 miri test -p shrink_wrap --lib cells_tests
-
-  fuzz:
-    name: fuzz smoke run
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
-          toolchain: nightly-2026-11-19
-          cache-workspaces: fuzz
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-fuzz,just
-      - run: just fuzz-smoke
+          tool: just@1.59.0
+      - run: just miri
 
   semver-checks:
     name: semver checks
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
-      - uses: taiki-e/install-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
-          tool: cargo-semver-checks
+          tool: cargo-semver-checks@0.52.0
       # Default features only: older releases don't build with all of them (defmt).
       - run: cargo semver-checks --package shrink_wrap --package shrink_wrap_derive --default-features

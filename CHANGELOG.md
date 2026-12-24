@@ -19,6 +19,7 @@ its fuzz targets, its size bench and its docs pages.
 
 - `MAX_SIZE` counts padding by the exact bit position: a `bool`, a `Nibble` and 12 bytes are 13, not 14.
 - `MAX_SIZE` counts the alignment of an empty evolvable value or string between bits, which it left out.
+- A field `a::RefVec<'i, Foo<'i>>`, a list named by its path, compiles: its consts name every lifetime `'static` (DER-10).
 
 ## [0.2.0] - 2026-12-19
 
@@ -512,7 +513,6 @@ Covers `shrink_wrap` 0.2.0 and `shrink_wrap_derive` 0.2.0.
 
 ### 🐛 Fixes
 
-- A field `a::RefVec<'i, Foo<'i>>`, a list named by its path, compiles: its consts name every lifetime `'static` (DER-10).
 - `BufWriter`'s 8- and 16-byte writes (`write_u64`, `write_f64`, ..) are direct stores, never a `memcpy` call at `opt-level = "z"`.
 - `derive_shrink_wrap`: the field types `uleb32`..`ileb128` panicked the macro; the names are gone, `UVlq32` / `UVlq64` are the byte-wise numbers (DER-26).
 - `derive_shrink_wrap`: `ww_repr = ub32` works; widths of 0 or above 32 bits are an error, they panicked the macro (DER-26).

@@ -334,6 +334,16 @@ mod tests {
         );
         b.make_owned();
         assert_eq!(b.tokens(None).to_string(), "BarOwned < f32 >");
+        let nested =
+            from_tokens(quote! { struct S<'i> { a: x::RefVec<'i, Foo<'i, (u8, &'i str)>> } })
+                .unwrap();
+        let Type::External { path, .. } = &nested.fields[0].ty else {
+            panic!("a list named by its path is an external type");
+        };
+        assert_eq!(
+            path.tokens(Some(quote! { 'static })).to_string(),
+            "x :: RefVec < 'static , Foo < 'static , (u8 , & 'static str) > >"
+        );
         let (c, _) = ext(2);
         assert_eq!(c.tokens(None).to_string(), "a :: b :: Baz < u8 , 4 >");
         let (mut d, _) = ext(3);

@@ -1,4 +1,4 @@
-use proc_macro2::{Ident, Span, TokenStream};
+use proc_macro2::{Group, Ident, Span, TokenStream, TokenTree};
 use quote::{ToTokens, TokenStreamExt, quote};
 use syn::GenericArgument;
 
@@ -36,7 +36,8 @@ impl Path {
     }
 
     /// The type with its generic arguments; `lifetime` (`'i`, `'static`) replaces the lifetime argument the type
-    /// was written with, or is added in front of the other arguments when there was none.
+    /// was written with, or is added in front of the other arguments when there was none. It also replaces the
+    /// lifetimes inside the other arguments: `RefVec<'i, Foo<'i>>` in a const is `RefVec<'static, Foo<'static>>`.
     pub(crate) fn tokens(&self, lifetime: Option<TokenStream>) -> TokenStream {
         let segments = self.segments.iter();
         let mut args: Vec<TokenStream> = Vec::with_capacity(self.args.len() + 1);
@@ -47,16 +48,42 @@ impl Path {
                 args.push(self.args[0].to_token_stream());
             }
         }
+        let inner = lifetime.clone();
         if let Some(lifetime) = lifetime {
             args.push(lifetime);
         }
-        args.extend(rest.iter().map(|a| a.to_token_stream()));
+        args.extend(rest.iter().map(|a| match &inner {
+            Some(lifetime) => with_lifetime(a.to_token_stream(), lifetime),
+            None => a.to_token_stream(),
+        }));
         if args.is_empty() {
             quote! { #(#segments)::* }
         } else {
             quote! { #(#segments)::* < #(#args),* > }
         }
     }
+}
+
+/// `tokens` with each lifetime in it replaced by `lifetime`.
+fn with_lifetime(tokens: TokenStream, lifetime: &TokenStream) -> TokenStream {
+    let mut out = TokenStream::new();
+    let mut tokens = tokens.into_iter();
+    while let Some(token) = tokens.next() {
+        match token {
+            // a lifetime is an apostrophe and its name
+            TokenTree::Punct(p) if p.as_char() == '\'' => {
+                tokens.next();
+                out.extend(lifetime.clone());
+            }
+            TokenTree::Group(g) => {
+                let mut group = Group::new(g.delimiter(), with_lifetime(g.stream(), lifetime));
+                group.set_span(g.span());
+                out.append(group);
+            }
+            token => out.append(token),
+        }
+    }
+    out
 }
 
 impl ToTokens for &Path {

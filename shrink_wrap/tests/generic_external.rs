@@ -212,3 +212,32 @@ fn sized_with_generic_fields() {
     assert_eq!(bytes, hex!("01 02 90"));
     assert_eq!(Fixed::from_ww_bytes(bytes).unwrap(), fixed);
 }
+
+#[derive_shrink_wrap(borrowed, derive(Debug, Clone, PartialEq))]
+struct Named<'i> {
+    name: &'i str,
+}
+
+/// A list named by its path, as an API's call arguments name it, of items that borrow too.
+#[derive_shrink_wrap(borrowed, derive(Debug, Clone, PartialEq))]
+struct NamedList<'i> {
+    items: shrink_wrap::RefVec<'i, Named<'i>>,
+}
+
+#[test]
+fn a_list_by_path_of_borrowing_items_round_trips() {
+    let items = [Named { name: "a" }, Named { name: "bc" }];
+    let list = NamedList {
+        items: shrink_wrap::RefVec::Slice { slice: &items },
+    };
+    let mut buf = [0u8; 64];
+    let bytes = list.to_ww_bytes(&mut buf).unwrap();
+    let back = NamedList::from_ww_bytes(bytes).unwrap();
+    assert_eq!(
+        back.items
+            .iter()
+            .map(|n| n.unwrap().name)
+            .collect::<Vec<_>>(),
+        ["a", "bc"]
+    );
+}

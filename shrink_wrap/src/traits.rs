@@ -126,6 +126,20 @@ pub trait SerializeShrinkWrapOwned {
         wr.write(self)
     }
 
+    /// The elements of a list, without its length, by default one [write](BufWriterOwned::write) each. `u8`..`u128`,
+    /// `i8`..`i128`, `f32` and `f64` override it with one copy that gives the same bytes and the same writer state
+    /// (SW-93).
+    #[doc(hidden)]
+    fn ser_elements_owned(items: &[Self], wr: &mut BufWriterOwned) -> Result<(), Error>
+    where
+        Self: Sized,
+    {
+        for item in items {
+            wr.write(item)?;
+        }
+        Ok(())
+    }
+
     fn to_ww_bytes_owned(&self) -> Result<Vec<u8>, Error> {
         let mut wr = BufWriterOwned::new();
         self.ser_shrink_wrap_owned(&mut wr)?;
@@ -509,6 +523,11 @@ macro_rules! impl_serialize {
 
                 fn ser_shrink_wrap_owned(&self, wr: &mut BufWriterOwned) -> Result<(), Error> {
                     wr.[<write_ $sign $bits>](*self)
+                }
+
+                fn ser_elements_owned(items: &[Self], wr: &mut BufWriterOwned) -> Result<(), Error> {
+                    wr.write_plain_values(items, |value| value.to_le_bytes());
+                    Ok(())
                 }
 
                 $($owned_latch)*

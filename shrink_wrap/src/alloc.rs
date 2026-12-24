@@ -20,10 +20,7 @@ impl<T: SerializeShrinkWrapOwned> SerializeShrinkWrapOwned for Vec<T> {
 
     fn ser_shrink_wrap_owned(&self, wr: &mut BufWriterOwned) -> Result<(), Error> {
         wr.write_rev_len(self.len())?;
-        for item in self {
-            wr.write(item)?;
-        }
-        Ok(())
+        T::ser_elements_owned(self, wr)
     }
 }
 

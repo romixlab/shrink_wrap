@@ -406,6 +406,26 @@ impl BufWriterOwned {
         Ok(())
     }
 
+    /// The `N` little-endian bytes of every value, one after another: what a write per value gives, so no values
+    /// write nothing, not even the alignment.
+    pub(crate) fn write_plain_values<T: Copy, const N: usize>(
+        &mut self,
+        values: &[T],
+        to_bytes: impl Fn(T) -> [u8; N],
+    ) {
+        if values.is_empty() {
+            return;
+        }
+        self.align_byte();
+        let start = self.buf.len();
+        self.buf.resize(start + values.len() * N, 0);
+        let (places, _) = self.buf[start..].as_chunks_mut::<N>();
+        for (place, value) in places.iter_mut().zip(values) {
+            *place = to_bytes(*value);
+        }
+        self.byte_idx = self.buf.len();
+    }
+
     /// Write variable length slice to the buffer. Length will be pushed to the reverse FIFO.
     pub fn write_bytes(&mut self, val: &[u8]) -> Result<(), Error> {
         self.write_rev_len(val.len())?;

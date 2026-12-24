@@ -194,14 +194,22 @@ where
     fn ser_shrink_wrap_owned(&self, wr: &mut crate::BufWriterOwned) -> Result<(), Error> {
         match self {
             RefVec::Slice { slice, .. } => {
-                let elements_count = slice.len();
-                wr.write_rev_len(elements_count)?;
-                for item in slice.iter() {
-                    wr.write(item)?;
-                }
+                wr.write_rev_len(slice.len())?;
+                T::ser_elements_owned(slice, wr)?;
             }
-            RefVec::Buf { elements_count, .. } => {
+            RefVec::Buf {
+                buf,
+                elements_count,
+            } => {
                 wr.write_rev_len(*elements_count)?;
+                if let Some(size) = T::PLAIN_BYTES {
+                    if *elements_count > 0 {
+                        // checked when the list was read, see DeserializeShrinkWrap below
+                        let mut buf = *buf;
+                        wr.write_raw_slice(buf.read_raw_slice(*elements_count * size)?)?;
+                    }
+                    return Ok(());
+                }
                 for item in self.iter() {
                     let item = item?;
                     wr.write(&item)?;

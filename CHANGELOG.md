@@ -11,6 +11,10 @@ its fuzz targets, its size bench and its docs pages.
 
 - `MaxSize` has `ends`, read with `end(start)`, instead of `bits`, `align` and `end_align`. Its constructors stay.
 
+### Features
+
+- An owned `Vec` or `RefVec` of plain numbers is written in one copy with `to_ww_bytes_owned`, same bytes (SW-93).
+
 ### Fixes
 
 - `MAX_SIZE` counts padding by the exact bit position: a `bool`, a `Nibble` and 12 bytes are 13, not 14.

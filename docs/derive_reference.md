@@ -11,7 +11,7 @@ The order of directives doesn't matter to the parser. The codebase and the examp
 
 ```text
 borrowed, owned, cfg_attr*, derive*, non_exhaustive, final_structure|self_describing|sized|sparse|transparent,
-elide_defaults, ww_repr,
+elide_defaults, custom_wire_hash, ww_repr,
 discriminants, display, validate, series|series(no_store)|series(cells), no_future_version|future_version
 ```
 
@@ -27,6 +27,7 @@ discriminants, display, validate, series|series(no_store)|series(cells), no_futu
 | `display`, `validate`                               | [Messages and checks](#messages-and-checks)                                  |
 | `series`, `series(no_store)`, `series(cells)`       | [`series`](#series)                                                          |
 | generics (`struct Timed<T>`, `Buf<const N: usize>`) | [Generics](#generics)                                                        |
+| `custom_wire_hash`                                  | [`custom_wire_hash`](#custom_wire_hash)                                      |
 | `crate_path`                                        | [`crate_path`](#crate_pathpath)                                              |
 | `#[wire(W)]` on a field                             | [`#[wire(W)]` field attribute](#wirew-field-attribute)                      |
 | `#[default]`, `#[flag]`, `#[slot]`, `#[future_version]`, `#[cfg]` | [Field and variant attributes](#field-and-variant-attributes) |
@@ -460,6 +461,24 @@ Structs and enums can have type and const parameters, defaults and a where claus
 - In an API (API-43), a generic type is used with its arguments, as in `fn sum(window: Window<4>)`, and the API model
   holds it once with its parameters. Const parameters there are integers or `bool` (`usize` is `u64`); a `char` one
   is an error naming the type. See [generic types in an API](../advanced/generic_types.md#generic-types-in-an-api).
+
+## `custom_wire_hash`
+
+The derive gives every type a wire hash (`shrink_wrap::wire_hash::WireHash`): a number known at compile time, made of
+the directives, the names and types of the fields, the variants with their numbers, and the hashes of the types
+inside. Two builds with the same hash mean the same type, so bytes made by one can be served by the other. It takes no
+flash unless a firmware uses the number.
+
+A type with a hand-written encoder has no hash, and neither has a type around it. Its crate implements `WireHash` from
+everything the bytes depend on. `custom_wire_hash` does the same for a derived type whose parameters carry a meaning
+the derive can't see, such as the unit of a quantity:
+
+```rust
+--8<-- "book_derive_reference/tests/it/wire_hash.rs:custom_wire_hash"
+```
+
+Hand-written code that changes under a `#[cfg]` is not part of the hash: the function of `validate`, a
+[`WireAs`](#wirew-field-attribute) conversion, the const named by a `#[default = ..]`.
 
 ## `crate_path(<path>)`
 

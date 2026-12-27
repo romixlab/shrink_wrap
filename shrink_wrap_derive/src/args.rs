@@ -60,12 +60,18 @@ pub(crate) struct Args {
     /// `niche` (DER-24), enums: no `#[repr]` on the generated enum, so Rust may keep the tag in a field's niche
     /// (`Prefix` with a one-byte handle is one byte). Same bytes on the wire; `discriminant()` is a `match`.
     pub(crate) niche: bool,
+    /// `custom_wire_hash` (DER-27): no `WireHash`, the crate implements it by hand.
+    pub(crate) custom_wire_hash: bool,
+    /// The directives as written, part of the wire hash.
+    pub(crate) written: TokenStream,
 }
 
 impl Parse for Args {
     fn parse(input: ParseStream) -> syn::Result<Self> {
+        let written = input.fork().parse()?;
         let mut discriminants_enum = false;
         let mut niche = false;
+        let mut custom_wire_hash = false;
         let mut borrowed = None;
         let mut owned = None;
         let mut cfg_attr = Vec::new();
@@ -166,6 +172,9 @@ impl Parse for Args {
                 "niche" => {
                     niche = true;
                 }
+                "custom_wire_hash" => {
+                    custom_wire_hash = true;
+                }
                 "no_future_version" => {
                     set_future_version(&mut future_version, FutureVersionArg::Off, &ident)?;
                 }
@@ -242,6 +251,8 @@ impl Parse for Args {
             series_store,
             series_cells,
             niche,
+            custom_wire_hash,
+            written,
         })
     }
 }

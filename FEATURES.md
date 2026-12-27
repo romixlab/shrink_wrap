@@ -616,6 +616,11 @@ for humans and AI agents alike.
   in codegen) and the field attribute `#[id = N]` (read and not used) are gone; an enum without any variant, and
   `#[flag]` or `#[default = ..]` on a tuple variant's field, are errors that name the cause. A discriminant of
   `ub32` is written (it panicked the macro); a width of 0 or above 32 bits is an error.
+- ✅ **DER-27 A hash of the wire format**: the derive implements the doc-hidden `wire_hash::WireHash`, a `u64` known at
+  compile time over directives, names, types, variant numbers and the hash of every type inside, the same on every
+  target. A type around a hand-written encoder without one has `None`. `custom_wire_hash` leaves the impl to the crate.
+  Not in the hash: hand-written code under `#[cfg]` (`validate`, `WireAs`, a default's const). Used by `Encoded` of
+  wire_weaver (SRV-121). A crate of API types takes about 1 % longer to check.
 
 ## Testing and code size (`TEST`)
 

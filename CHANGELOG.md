@@ -16,6 +16,7 @@ its fuzz targets, its size bench and its docs pages.
 ### Features
 
 - An owned `Vec` or `RefVec` of plain numbers is written in one copy with `to_ww_bytes_owned`, same bytes (SW-93).
+- Derived types have a wire hash, so two builds can check they mean the same type; `custom_wire_hash` replaces it (DER-27).
 - Writing a `RefVec` or `RefBox` no longer links the decoder of its type; read ones are still written back (SW-94).
 
 ### Fixes

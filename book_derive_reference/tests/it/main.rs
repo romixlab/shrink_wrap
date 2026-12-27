@@ -10,3 +10,4 @@ mod messages_and_checks;
 mod serde_attributes;
 mod series_and_transparent;
 mod wire;
+mod wire_hash;

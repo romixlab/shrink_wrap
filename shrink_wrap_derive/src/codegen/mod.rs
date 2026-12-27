@@ -5,3 +5,4 @@ pub(crate) mod item_struct;
 pub(crate) mod series;
 pub(crate) mod ty;
 pub(crate) mod util;
+pub(crate) mod wire_hash;

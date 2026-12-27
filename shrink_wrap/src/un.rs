@@ -59,6 +59,11 @@ macro_rules! un {
                 }
             }
 
+            impl<L> crate::wire_hash::WireHash<L> for [<U $bits>] {
+                const WIRE_HASH: Option<u64> =
+                    crate::wire_hash::mix(crate::wire_hash::named("U"), Some($bits));
+            }
+
             impl SerializeShrinkWrap for [<U $bits>] {
                 const ELEMENT_SIZE: ElementSize = ElementSize::Sized { size_bits: $bits };
                 const MAX_SIZE: Option<crate::max_size::MaxSize> = Some(crate::max_size::MaxSize::bits($bits));
@@ -215,6 +220,11 @@ macro_rules! signed_un {
                 pub fn __from_wire(raw: u64) -> Self {
                     Self::sign_extend((raw & (u64::MAX >> (64 - $bits))) as [<u $base_bits>])
                 }
+            }
+
+            impl<L> crate::wire_hash::WireHash<L> for [<I $bits>] {
+                const WIRE_HASH: Option<u64> =
+                    crate::wire_hash::mix(crate::wire_hash::named("I"), Some($bits));
             }
 
             impl SerializeShrinkWrap for [<I $bits>] {

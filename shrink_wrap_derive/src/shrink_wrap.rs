@@ -19,6 +19,7 @@ use crate::{
         item_struct::CGItemStruct,
         series::SeriesSeed,
         util::{CratePath, derives, mentions},
+        wire_hash::WireHashItem,
     },
     transform::cfg_attr::{cfg_guards, expand_read_cfg_attrs},
     transform::docs_util::add_notes,
@@ -191,6 +192,8 @@ fn generate_inner(
     );
 
     let mut ts = TokenStream::new();
+    let wire_hash =
+        (!args.custom_wire_hash).then(|| WireHashItem::new(&item, &type_name, &args.written));
     match &item {
         Item::Enum(item_enum) => {
             let Some(repr) = args.ww_repr else {
@@ -294,6 +297,10 @@ fn generate_inner(
                 ts.append_all(cg_item_enum.def_rust(true));
                 ts.append_all(cg_item_enum.impl_discriminant(true));
                 ts.append_all(cg_item_enum.serdes_rust(true));
+                if let Some(wire_hash) = wire_hash {
+                    let wire_hash = wire_hash.with_enum(&ww_item_enum, item_enum, &crate_path);
+                    ts.append_all(borrowed.wire_hash(&wire_hash));
+                }
                 if args.display {
                     ts.append_all(cg_item_enum.display_and_error_rust(true));
                 }
@@ -406,6 +413,10 @@ fn generate_inner(
                 );
                 ts.append_all(cg_item_struct.def_rust(true));
                 ts.append_all(cg_item_struct.serdes_rust(true));
+                if let Some(wire_hash) = wire_hash {
+                    let wire_hash = wire_hash.with_struct(&ww_item_struct, &crate_path);
+                    ts.append_all(borrowed.wire_hash(&wire_hash));
+                }
                 if let Some(message) = &display_message {
                     ts.append_all(cg_item_struct.display_and_error_rust(true, message));
                 }
@@ -942,6 +953,16 @@ struct CGSeed<'a> {
 }
 
 impl<'a> CGSeed<'a> {
+    /// The borrowed type's `WireHash` (DER-27).
+    fn wire_hash(&self, item: &WireHashItem) -> TokenStream {
+        item.impl_rust(
+            &self.ident,
+            self.cfg.as_ref(),
+            !self.ambiguous,
+            self.crate_path,
+        )
+    }
+
     #[expect(
         clippy::too_many_arguments,
         reason = "each argument is one part of the generated code"

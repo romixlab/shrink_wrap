@@ -128,6 +128,83 @@ pub fn run(_rx: &[u8], tx: &mut [u8]) -> usize {
     )
 }
 
+/// A list of descriptions from flash, served and never read: the decoder of its elements is not called (SW-94)
+#[cfg(feature = "served_ser")]
+pub fn run(_rx: &[u8], tx: &mut [u8]) -> usize {
+    static CHANNELS: [Channel<'static>; 2] = [
+        Channel {
+            name: "vin",
+            unit: Unit::Scaled {
+                by: -3,
+                of: RefBox::Ref {
+                    value: &Unit::Base { id: 1 },
+                },
+            },
+            bits: U5::zero(),
+            signed: false,
+            range: Some((0, 60_000)),
+        },
+        Channel {
+            name: "temp",
+            unit: Unit::Base { id: 2 },
+            bits: U5::zero(),
+            signed: true,
+            range: None,
+        },
+    ];
+    enc(
+        &Channels {
+            channels: RefVec::Slice {
+                slice: src(&CHANNELS[..]),
+            },
+        },
+        tx,
+    )
+}
+
+/// The same list read and walked, never written
+#[cfg(feature = "served_de")]
+pub fn run(rx: &[u8], _tx: &mut [u8]) -> usize {
+    match Channels::from_ww_bytes(rx) {
+        Ok(list) => {
+            for channel in list.channels.iter() {
+                sink(channel);
+            }
+        }
+        Err(e) => sink(e),
+    }
+    0
+}
+
+/// The same list read and written back
+#[cfg(feature = "served_echo")]
+pub fn run(rx: &[u8], tx: &mut [u8]) -> usize {
+    match Channels::from_ww_bytes(rx) {
+        Ok(list) => enc(&list, tx),
+        Err(e) => {
+            sink(e);
+            0
+        }
+    }
+}
+
+/// A value with a box in it read, the box never opened: the decoder of what is in it is not linked (SW-94)
+#[cfg(feature = "boxed_de")]
+pub fn run(rx: &[u8], _tx: &mut [u8]) -> usize {
+    match Envelope::from_ww_bytes(rx) {
+        Ok(envelope) => sink(envelope.seq),
+        Err(e) => sink(e),
+    }
+    0
+}
+
+/// The same with the value handed on, as a dispatcher gives a request to its handler
+#[cfg(feature = "boxed_pass_de")]
+pub fn run(rx: &[u8], _tx: &mut [u8]) -> usize {
+    sink(Envelope::from_ww_bytes(rx));
+    0
+}
+
 #[cfg(feature = "bits_de")]
 pub fn run(rx: &[u8], _tx: &mut [u8]) -> usize {
     sink(Sample::from_ww_bytes(rx));

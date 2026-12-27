@@ -219,3 +219,58 @@ pub struct PackedSample {
     pub flags: U5,
     pub level: u8,
 }
+
+/// A unit as an API describes it to its clients: a recursive enum of many variants, whose decoder is large.
+#[derive_shrink_wrap(borrowed, ww_repr = u8, derive(Clone))]
+pub enum Unit<'i> {
+    Base {
+        id: u8,
+    },
+    Named {
+        name: &'i str,
+        symbol: &'i str,
+    },
+    Scaled {
+        by: i32,
+        of: RefBox<'i, Unit<'i>>,
+    },
+    Ratio {
+        num: RefBox<'i, Unit<'i>>,
+        den: RefBox<'i, Unit<'i>>,
+    },
+    Product {
+        of: RefVec<'i, Unit<'i>>,
+    },
+    Offset {
+        num: i64,
+        den: u64,
+    },
+    Dims {
+        of: RefVec<'i, i8>,
+        angle: bool,
+        note: Option<&'i str>,
+    },
+}
+
+/// A channel of an ADC: what a firmware serves a list of and never reads (SW-94).
+#[derive_shrink_wrap(borrowed, derive(Clone))]
+pub struct Channel<'i> {
+    pub name: &'i str,
+    pub unit: Unit<'i>,
+    pub bits: U5,
+    pub signed: bool,
+    pub range: Option<(i32, i32)>,
+}
+
+/// The served list
+#[derive_shrink_wrap(borrowed, derive(Clone))]
+pub struct Channels<'i> {
+    pub channels: RefVec<'i, Channel<'i>>,
+}
+
+/// A request that carries a value the firmware has no use for: in a box, so that it is not decoded (SW-94)
+#[derive_shrink_wrap(borrowed, derive(Clone))]
+pub struct Envelope<'i> {
+    pub seq: u16,
+    pub unit: RefBox<'i, Unit<'i>>,
+}

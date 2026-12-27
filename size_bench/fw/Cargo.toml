@@ -31,6 +31,13 @@ enum_de = []
 enum_ser = []
 vec_de = []
 vec_ser = []
+# a list of structs with a large, recursive decoder: only written, only read, read and written back (SW-94)
+served_ser = []
+served_de = []
+served_echo = []
+# a box in a value, read and never opened (SW-94)
+boxed_de = []
+boxed_pass_de = []
 bits_de = []
 bits_ser = []
 option_de = []

@@ -2,10 +2,13 @@
 
 //! `RefVec<T>` of plain numbers finds its end without decoding the elements (SW-37): for any bytes and any
 //! reader state, the result and the reader afterwards are the ones of the decode pass it replaces.
+//!
+//! A list that was read is written back (SW-94), of plain numbers and of other elements: wherever it goes, the bytes
+//! are the ones of its elements decoded and written one by one.
 
 use libfuzzer_sys::fuzz_target;
 use shrink_wrap::prelude::*;
-use shrink_wrap::{BufReader, Error};
+use shrink_wrap::{BufReader, BufWriter, Error};
 
 /// The decode pass, as `RefVec<T>` does it for every other `T`, one nesting level down as `read` reads it there.
 fn pass<'i, T: DeserializeShrinkWrap<'i>>(
@@ -24,10 +27,7 @@ fn check<'i, T: DeserializeShrinkWrap<'i> + Clone + 'i>(rd: BufReader<'i>) {
     let mut rd_skip = rd;
     let mut rd_pass = rd;
     let skip = rd_skip.read::<RefVec<'i, T>>().map(|list| match list {
-        RefVec::Buf {
-            buf,
-            elements_count,
-        } => (buf, elements_count),
+        RefVec::Buf(list) => (list.reader(), list.elements_count()),
         RefVec::Slice { .. } => unreachable!(),
     });
     assert_eq!(skip, pass::<T>(&mut rd_pass));
@@ -38,6 +38,84 @@ fn check<'i, T: DeserializeShrinkWrap<'i> + Clone + 'i>(rd: BufReader<'i>) {
             walk.read::<T>().expect("element of a decoded list");
         }
         assert_eq!(walk.pos(), rd_skip.pos());
+    }
+}
+
+/// `lead_bits` bits and a length, then what `write` writes. The bytes, or the first error.
+fn written(
+    lead_bits: usize,
+    buf: &mut [u8],
+    write: impl FnOnce(&mut BufWriter) -> Result<(), Error>,
+) -> Result<Vec<u8>, Error> {
+    let mut wr = BufWriter::new(buf);
+    for _ in 0..lead_bits {
+        wr.write_bool(true)?;
+    }
+    wr.write_rev_len(lead_bits)?;
+    write(&mut wr)?;
+    Ok(wr.finish_and_take()?.to_vec())
+}
+
+fn check_write_back<'i, T>(mut rd: BufReader<'i>)
+where
+    T: SerializeShrinkWrap + DeserializeShrinkWrap<'i> + Clone + 'i,
+{
+    let Ok(list) = rd.read::<RefVec<'i, T>>() else {
+        return;
+    };
+    let mut buf = [0u8; 16384];
+    for lead_bits in [0, 3, 7] {
+        let back = written(lead_bits, &mut buf, |wr| list.ser_shrink_wrap(wr));
+        let each = written(lead_bits, &mut buf, |wr| {
+            wr.write_rev_len(list.len())?;
+            for item in list.iter() {
+                wr.write(&item?)?;
+            }
+            Ok(())
+        });
+        // which error a full buffer gives depends on the size of the write
+        assert_eq!(back.is_ok(), each.is_ok());
+        if let (Ok(back), Ok(each)) = (back, each) {
+            assert_eq!(back, each);
+        }
+    }
+}
+
+/// A value in a box: read, it is copied, and that is the value encoded again. The bytes may be of any other type.
+fn check_box<'i, T>(mut rd: BufReader<'i>)
+where
+    T: SerializeShrinkWrap + DeserializeShrinkWrap<'i> + 'i,
+{
+    // any bytes in a box: written, the reader of the copy gets them and nothing else
+    let bytes = rd;
+    let value = rd.read::<T>();
+    let (mut buf, mut again) = ([0u8; 16384], [0u8; 16384]);
+    if let Ok(first) = &value
+        && let Ok(canonical) = RefBox::new(first).to_ww_bytes(&mut buf)
+    {
+        let read = RefBox::<T>::Buf {
+            buf: BufReader::new(canonical),
+        };
+        for lead_bits in [0, 1, 4, 7] {
+            let copied = written(lead_bits, &mut again, |wr| wr.write(&read));
+            let encoded = written(lead_bits, &mut again, |wr| {
+                wr.write(&RefBox::Ref { value: first })
+            });
+            assert_eq!(copied, encoded);
+        }
+    }
+    let raw = RefBox::<T>::Buf { buf: bytes };
+    let whole = bytes.pos().1 == 7;
+    let copy = written(0, &mut again, |wr| wr.write(&raw));
+    if !whole {
+        assert!(copy.is_err());
+    } else if let Ok(copy) = copy {
+        let mut back = BufReader::new(&copy);
+        assert_eq!(back.read_rev_len(), Ok(0));
+        let Ok(RefBox::Buf { buf }) = back.read::<RefBox<'_, u8>>() else {
+            panic!("the size of the copy is written with it");
+        };
+        assert_eq!(buf.bytes_left(), bytes.bytes_left());
     }
 }
 
@@ -74,4 +152,21 @@ fuzz_target!(|data: &[u8]| {
     check::<i128>(rd);
     check::<f32>(rd);
     check::<f64>(rd);
+    check_write_back::<u8>(rd);
+    check_write_back::<u32>(rd);
+    check_write_back::<f64>(rd);
+    check_write_back::<bool>(rd);
+    check_write_back::<U3>(rd);
+    check_write_back::<(bool, u8)>(rd);
+    check_write_back::<Option<UNib32>>(rd);
+    check_write_back::<&str>(rd);
+    check_write_back::<RefVec<'_, &str>>(rd);
+    check_box::<bool>(rd);
+    check_box::<Nibble>(rd);
+    check_box::<Option<UNib32>>(rd);
+    check_box::<&str>(rd);
+    check_box::<(bool, u8, &str)>(rd);
+    check_box::<RefVec<'_, u8>>(rd);
+    check_box::<RefVec<'_, &str>>(rd);
+    check_box::<RefVec<'_, Option<RefBox<'_, (bool, &str)>>>>(rd);
 });

@@ -10,10 +10,13 @@ its fuzz targets, its size bench and its docs pages.
 ### ⚠️ Breaking
 
 - `MaxSize` has `ends`, read with `end(start)`, instead of `bits`, `align` and `end_align`. Its constructors stay.
+- `RefVec::Buf { buf, elements_count }` is `RefVec::Buf(list)`: use `list.reader()` and `list.elements_count()`, build with `RefVecBuf::new(buf, count)` (SW-94).
+- A read `RefBox` is written back as its bytes: newer fields are kept, malformed bytes are passed on (SW-94).
 
 ### Features
 
 - An owned `Vec` or `RefVec` of plain numbers is written in one copy with `to_ww_bytes_owned`, same bytes (SW-93).
+- Writing a `RefVec` or `RefBox` no longer links the decoder of its type; read ones are still written back (SW-94).
 
 ### Fixes
 

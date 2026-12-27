@@ -981,6 +981,20 @@ impl<'i> BufReader<'i> {
         self.skip_to_bit(self.bit_pos() + self.bits_left())
     }
 
+    /// All that is left, the lengths at the back included, for a copy of a whole value. [Error::InvalidBitCount]
+    /// when a part of the first or the last byte was read already: what is left is then no whole number of bytes.
+    pub(crate) fn rest_as_bytes(&self) -> Result<&'i [u8], Error> {
+        if let Some(error) = self.latch {
+            return Err(error);
+        }
+        if self.bit_idx != 7 || self.is_at_bit7_rev {
+            return Err(Error::InvalidBitCount);
+        }
+        self.buf
+            .get(self.byte_idx..self.len_bytes)
+            .ok_or(Error::OutOfBoundsReadRawSlice)
+    }
+
     /// The whole bytes `from..to` of the buffer this reader reads (front positions), `None` if out of range.
     pub(crate) fn bytes_at(&self, from: usize, to: usize) -> Option<&'i [u8]> {
         self.buf.get(from..to)

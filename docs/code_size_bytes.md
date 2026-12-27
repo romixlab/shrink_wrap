@@ -76,8 +76,23 @@ used. `busgen` has ten such uses: three types, used in lists, in an `Option` and
 
 The decoder reads a `RefVec<T>` twice: when it decodes the parent, to find where the list ends, and again when the
 code walks it. Each `T` costs a `read::<RefVec<T>>` (130 to 140 bytes) and a `RefVecIter<T>::next` (75 to 125
-bytes). Encoding a `RefVec<T>` also contains the decoder of `T`, for its `Buf` variant (a list taken from another
-buffer). The optimizer removes that decoder only when it can prove the list is a slice.
+bytes).
+
+Encoding a `RefVec<T>` contained the decoder of `T` too, for a list that was read from another buffer. A list that was
+read now carries a pointer to its decoder instead (SW-94), so a firmware that only serves lists links none. In bytes on
+`thumbv6m`, for a list of structs with a recursive enum in them:
+
+| case | what it does | before | after |
+| --- | --- | ---: | ---: |
+| `served_ser` | writes a list from flash | 5798 | 3114 |
+| `served_de` | reads the list and walks it | 3584 | 3652 |
+| `served_echo` | reads the list and writes it back | 6430 | 5786 |
+| `boxed_de` | reads a value with a `RefBox`, never opens the box | 608 | 608 |
+
+The pointer is four bytes of RAM in each `RefVec`. A list of plain numbers has no decoder to point at: its bytes are
+copied. So are those of a `RefBox` that was read, which has a size of its own and starts at a byte. It holds no pointer,
+because reading a `RefBox` doesn't decode it: a pointer would link a decoder that firmware which never opens the box
+doesn't have.
 
 ### Decode only, encode only
 
@@ -335,7 +350,7 @@ more:
 | `busgen` | evolvable | 12664 → 12756 | 9086 → 9142 | 8180 → 8244 | 7384 → 7440 |
 | `busgen` | final | 11268 → 11360 | 8134 → 8190 | 7356 → 7416 | 6576 → 6632 |
 
-(`busgen_ser` grows because encoding a `RefVec<RxFrame>` contains its decoder, see
+(`busgen_ser` grows because encoding a `RefVec<RxFrame>` contained its decoder at the time, see
 [Lists decoded twice](#lists-decoded-twice).)
 
 **The first error in types that mix latched and other fields** (SW-41). Since step 3, a type with latched plain

@@ -44,7 +44,7 @@ checked.
 Rust needs a size known at compile time, so a struct can't directly contain itself. `RefBox<'i, T>` breaks the cycle
 as `Box<T>` does, but without an allocator. It holds either a reference or the unparsed bytes of a value, and decodes
 the value only when you call `read()`. Serializing a `RefBox` forwards straight to `T`, so it adds nothing to the
-wire:
+wire. One that was read is written as the bytes it has, so a program that passes it on keeps the fields it doesn't know:
 
 ```rust
 --8<-- "shrink_wrap/tests/book/showcase.rs:ref_box"

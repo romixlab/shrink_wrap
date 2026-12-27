@@ -7,6 +7,11 @@ use core::fmt::{Debug, Formatter};
 /// RefBox is cheap, both in terms of serialized size (only one additional size) and compute (no additional work is performed).
 /// Additionally, when RefBox is deserialized from the BufReader, a jump over the whole item is made.
 /// Value is deserialized only when [read()](RefBox::read) is called.
+///
+/// A value that was read is written back as the bytes it has, not decoded and encoded again (SW-94): it has a size and
+/// lengths of its own and starts at a byte, so its bytes are the same wherever it goes. Fields and variants of a newer
+/// version of `T` are kept, and bytes that are no `T` are passed on: whoever decodes them gets the error. A `buf` that
+/// is not at a byte boundary at both ends, which only one made by hand can be, is [Error::InvalidBitCount].
 #[derive(Clone)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum RefBox<'i, T> {
@@ -14,15 +19,17 @@ pub enum RefBox<'i, T> {
     Buf { buf: BufReader<'i> },
 }
 
-impl<'i, T> RefBox<'i, T>
-where
-    T: SerializeShrinkWrap + DeserializeShrinkWrap<'i> + Clone,
-{
+impl<'i, T> RefBox<'i, T> {
     /// Create RefBox::Ref variant from the provided value
     pub fn new(value: &'i T) -> Self {
         RefBox::Ref { value }
     }
+}
 
+impl<'i, T> RefBox<'i, T>
+where
+    T: DeserializeShrinkWrap<'i> + Clone,
+{
     /// Return the RefBox::Ref value clone or deserialize the value from RefBox::Buf and return it
     pub fn read(&self) -> Result<T, Error> {
         match self {
@@ -37,9 +44,9 @@ where
     }
 }
 
-impl<'i, T> SerializeShrinkWrap for RefBox<'i, T>
+impl<T> SerializeShrinkWrap for RefBox<'_, T>
 where
-    T: SerializeShrinkWrap + DeserializeShrinkWrap<'i>,
+    T: SerializeShrinkWrap,
 {
     const ELEMENT_SIZE: ElementSize = ElementSize::Unsized;
 
@@ -49,9 +56,7 @@ where
                 value.ser_shrink_wrap(wr)?;
             }
             RefBox::Buf { buf } => {
-                let mut rd = *buf;
-                let value = T::des_shrink_wrap(&mut rd)?;
-                value.ser_shrink_wrap(wr)?;
+                wr.write_raw_slice(buf.rest_as_bytes()?)?;
             }
         }
         Ok(())
@@ -59,9 +64,9 @@ where
 }
 
 #[cfg(feature = "std")]
-impl<'i, T> crate::SerializeShrinkWrapOwned for RefBox<'i, T>
+impl<T> crate::SerializeShrinkWrapOwned for RefBox<'_, T>
 where
-    T: crate::SerializeShrinkWrapOwned + DeserializeShrinkWrap<'i>,
+    T: crate::SerializeShrinkWrapOwned,
 {
     const ELEMENT_SIZE: ElementSize = ElementSize::Unsized;
 
@@ -71,9 +76,7 @@ where
                 value.ser_shrink_wrap_owned(wr)?;
             }
             RefBox::Buf { buf } => {
-                let mut rd = *buf;
-                let value = T::des_shrink_wrap(&mut rd)?;
-                value.ser_shrink_wrap_owned(wr)?;
+                wr.write_raw_slice(buf.rest_as_bytes()?)?;
             }
         }
         Ok(())

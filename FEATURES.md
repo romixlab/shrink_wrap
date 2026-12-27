@@ -161,6 +161,12 @@ for humans and AI agents alike.
   the SW-37 types with one alignment and one copy instead of a write per element, same bytes and writer state
   (`shrink_wrap/tests/vec_owned_plain_write.rs`, `cargo bench -p shrink_wrap_benchmarks`). Other types keep the write
   per element, and so does the borrowed `BufWriter`, where only one-byte elements are copied: no change to firmware.
+- ✅ **SW-94 Serving a list links no decoder**: the writers of `RefVec` and `RefBox` ask only `SerializeShrinkWrap` of
+  `T`. A list that was read carries the decoder it was read with (`RefVecBuf`, a pointer of RAM) and is written back
+  wherever it goes, with the same bytes. A box that was read is copied, as `RawUnsized` is: the same bytes for a value
+  of the same version, and unknown fields of a newer one are kept. A box that is never opened still links no decoder.
+  A served list of structs with a recursive enum takes 3114 bytes on thumbv6m, was 5798
+  (`shrink_wrap/tests/ref_vec_write_back.rs`, `just fuzz ref-vec`, `served_*` and `boxed_*` of `just size-bench`).
 - ✅ **SW-38 Latched reads of `U1`..`U64` / `I2`..`I64` fields**: read like the integers of SW-34, with one error
   check per type (through a hidden `DeserializeShrinkWrap::des_shrink_wrap_latch`); a bit-packed struct decodes in
   40 bytes less on RV32IC (886 → 846), 88 on RV32I. Same wire format, results and errors as reading field by field

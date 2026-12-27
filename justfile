@@ -69,10 +69,11 @@ book-outputs:
     rm -rf docs/generated
     WW_BOOK_OUTPUTS=write cargo nextest run --workspace -E 'test(/book_output/)'
 
-# The series cells round trips and the in-place builders under miri (needs `rustup component add miri` on the toolchain `nightly` names)
+# The series cells round trips, the in-place builders and the lists written back under miri (needs `rustup component add miri` on the toolchain `nightly` names)
 miri:
     cargo +{{ nightly }} miri test -p shrink_wrap --lib cells_tests
     cargo +{{ nightly }} miri test -p shrink_wrap --lib in_place
+    cargo +{{ nightly }} miri test -p shrink_wrap --test ref_vec_write_back
 
 # Code size on small CPUs (RV32I, RV32IC, Cortex-M0) per test case, `just size-bench --help` (docs/code_size.md)
 size-bench *args:

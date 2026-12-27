@@ -18,16 +18,11 @@ impl<'i, T: DeserializeShrinkWrap<'i>> DeserializeShrinkWrap<'i> for PassVec<'i,
         for _ in 0..elements_count {
             let _item: T = rd.read()?;
         }
-        Ok(PassVec(RefVec::Buf {
-            buf,
-            elements_count,
-        }))
+        Ok(PassVec(RefVec::Buf(RefVecBuf::new(buf, elements_count))))
     }
 }
 
-impl<'i, T: SerializeShrinkWrap + DeserializeShrinkWrap<'i> + Clone> SerializeShrinkWrap
-    for PassVec<'i, T>
-{
+impl<T: SerializeShrinkWrap> SerializeShrinkWrap for PassVec<'_, T> {
     const ELEMENT_SIZE: ElementSize = ElementSize::UnsizedFinalStructure;
 
     fn ser_shrink_wrap(&self, wr: &mut BufWriter) -> Result<(), Error> {
@@ -38,10 +33,7 @@ impl<'i, T: SerializeShrinkWrap + DeserializeShrinkWrap<'i> + Clone> SerializeSh
 /// What a decoded list is made of: where it starts (a whole reader) and its count.
 fn parts<'i, T>(list: RefVec<'i, T>) -> (BufReader<'i>, usize) {
     match list {
-        RefVec::Buf {
-            buf,
-            elements_count,
-        } => (buf, elements_count),
+        RefVec::Buf(list) => (list.reader(), list.elements_count()),
         RefVec::Slice { .. } => panic!("a decoded RefVec is a Buf"),
     }
 }
@@ -87,6 +79,9 @@ macro_rules! for_each_plain {
     (@types $T:ident $body:block; $($ty:ty),*) => {
         $({
             const _: () = assert!(<$ty as DeserializeShrinkWrap>::PLAIN_BYTES.unwrap() == size_of::<$ty>());
+            // the writers ask the serialize side (SW-94)
+            const _: () = assert!(<$ty as SerializeShrinkWrap>::WRITES_PLAIN_BYTES.unwrap() == size_of::<$ty>());
+            const _: () = assert!(<$ty as SerializeShrinkWrapOwned>::WRITES_PLAIN_BYTES.unwrap() == size_of::<$ty>());
             #[allow(dead_code)]
             type $T = $ty;
             $body

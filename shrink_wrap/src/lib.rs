@@ -58,7 +58,7 @@ pub use ref_box::RefBox;
 pub mod ref_vec;
 #[cfg(feature = "std")]
 pub use ref_vec::RefVecBuilderOwned;
-pub use ref_vec::{RefVec, RefVecBuilder, RefVecIter};
+pub use ref_vec::{RefVec, RefVecBuf, RefVecBuilder, RefVecIter};
 pub mod either_any_vec;
 #[cfg(feature = "enumset")]
 pub mod enum_set;
@@ -93,6 +93,7 @@ pub use series::SeriesOwned;
 pub mod tail_size;
 pub use tail_size::TailSize;
 pub mod un;
+mod undecoded;
 pub mod wire_as;
 pub use wire_as::WireAs;
 
@@ -263,7 +264,7 @@ pub mod prelude {
     pub use crate::ref_box::RefBox;
     #[cfg(feature = "std")]
     pub use crate::ref_vec::RefVecBuilderOwned;
-    pub use crate::ref_vec::{RefVec, RefVecBuilder, RefVecIter};
+    pub use crate::ref_vec::{RefVec, RefVecBuf, RefVecBuilder, RefVecIter};
     pub use crate::series::Series;
     #[cfg(feature = "std")]
     pub use crate::series::SeriesOwned;

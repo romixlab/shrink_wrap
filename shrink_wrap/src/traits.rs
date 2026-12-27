@@ -30,6 +30,12 @@ pub trait SerializeShrinkWrap {
     /// [max_size](crate::max_size) from what `ser_shrink_wrap` writes, or leave it `None`.
     const MAX_SIZE: Option<MaxSize> = None;
 
+    /// [DeserializeShrinkWrap::PLAIN_BYTES] of a type that is only written: `Some(n)` only for `u8`..`u128`,
+    /// `i8`..`i128`, `f32` and `f64`, `n` being their size in bytes, and `None` in every other impl. The writer
+    /// aligns to a byte and puts the `n` bytes, and nothing else. A list that was read copies them (SW-70, SW-93).
+    #[doc(hidden)]
+    const WRITES_PLAIN_BYTES: Option<usize> = None;
+
     fn ser_shrink_wrap(&self, wr: &mut BufWriter) -> Result<(), Error>;
 
     /// How `#[derive_shrink_wrap]` writes a field of this type ([BufWriter::write_field]). By default
@@ -112,6 +118,10 @@ pub trait DeserializeShrinkWrap<'i>: Sized {
 #[cfg(feature = "std")]
 pub trait SerializeShrinkWrapOwned {
     const ELEMENT_SIZE: ElementSize;
+
+    /// [SerializeShrinkWrap::WRITES_PLAIN_BYTES] for the owned side, with the same promise.
+    #[doc(hidden)]
+    const WRITES_PLAIN_BYTES: Option<usize> = None;
 
     fn ser_shrink_wrap_owned(&self, wr: &mut BufWriterOwned) -> Result<(), Error>;
 
@@ -509,6 +519,7 @@ macro_rules! impl_serialize {
             impl SerializeShrinkWrap for [<$sign $bits>] {
                 const ELEMENT_SIZE: ElementSize = ElementSize::Sized { size_bits: $bits };
                 const MAX_SIZE: Option<MaxSize> = Some(MaxSize::bytes($bits / 8));
+                const WRITES_PLAIN_BYTES: Option<usize> = Some($bits / 8);
 
                 fn ser_shrink_wrap(&self, wr: &mut BufWriter) -> Result<(), Error> {
                     wr.[<write_ $sign $bits>](*self)
@@ -520,6 +531,7 @@ macro_rules! impl_serialize {
             #[cfg(feature = "std")]
             impl SerializeShrinkWrapOwned for [<$sign $bits>] {
                 const ELEMENT_SIZE: ElementSize = ElementSize::Sized { size_bits: $bits };
+                const WRITES_PLAIN_BYTES: Option<usize> = Some($bits / 8);
 
                 fn ser_shrink_wrap_owned(&self, wr: &mut BufWriterOwned) -> Result<(), Error> {
                     wr.[<write_ $sign $bits>](*self)

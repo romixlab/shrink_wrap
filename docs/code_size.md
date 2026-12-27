@@ -53,6 +53,8 @@ measures the images and never runs them.
 | `struct_de`, `struct_ser` | a struct of eight integers and flags (`Wave`) |
 | `enum_de`, `enum_ser` | an enum of five small variants |
 | `vec_de`, `vec_ser` | a struct with a `u16` and a `RefVec<u16>`, the list walked after decoding |
+| `served_ser`, `served_de`, `served_echo` | a list of structs with a recursive enum in them: only written, only read, read and written back (SW-94) |
+| `boxed_de`, `boxed_pass_de` | a value with a `RefBox` in it read, the box never opened (SW-94) |
 | `bits_de`, `bits_ser` | a bit-packed struct: `U3`, `bool`, `U4`, `U12`, `I10`, `U20`, `U5`, `u8` (`Sample`, SW-38) |
 | `option_de`, `option_ser` | a struct of ten fields, two of them `Option` |
 | `busgen_de` | the softcore firmware's receive side: `Request` (18 variants, lists of structs and of `u16`, nested structs, an `Option<Wave>`) decoded and acted on |

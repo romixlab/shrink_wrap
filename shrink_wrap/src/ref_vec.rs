@@ -1,6 +1,7 @@
 use core::fmt::{Debug, Formatter};
 
 use crate::traits::ElementSize;
+use crate::undecoded::Undecoded;
 use crate::{BufReader, BufWriter, DeserializeShrinkWrap, Error, SerializeShrinkWrap};
 
 mod builder;
@@ -10,20 +11,85 @@ pub use builder::RefVecBuilderOwned;
 
 /// Zero-copy, no_std and no-alloc growable array.
 ///
-/// Generic overy any type `T` that implements [SerializeShrinkWrap] + [DeserializeShrinkWrap].
-/// Including other vectors, user defined structs with dynamic size, etc.
+/// Generic over any type `T`: other vectors, user defined structs with dynamic size, etc. Writing a list needs
+/// [SerializeShrinkWrap] of `T`, reading one [DeserializeShrinkWrap]. A list that was read can be written too.
 ///
 /// Write one from a slice (`RefVec::Slice`), or element by element in place with [RefVecBuilder].
 #[derive(Copy, Clone)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum RefVec<'i, T> {
-    Slice {
-        slice: &'i [T],
-    },
-    Buf {
-        buf: BufReader<'i>,
-        elements_count: usize,
-    },
+    Slice { slice: &'i [T] },
+    Buf(RefVecBuf<'i, T>),
+}
+
+/// The elements of a [RefVec] that was read: where they are, how many, and how to decode one.
+///
+/// The decoder comes from the place that reads the list (or calls [new](Self::new)), so that writing a
+/// [RefVec::Slice] links none.
+///
+/// The decoder can't be used for another type, nor with a reader that lives shorter:
+/// ```compile_fail,E0308
+/// use shrink_wrap::prelude::*;
+///
+/// fn other_type<'i>(read: RefVecBuf<'i, u8>) -> RefVecBuf<'i, bool> {
+///     read
+/// }
+/// ```
+/// ```compile_fail,E0597
+/// use shrink_wrap::{BufReader, prelude::*};
+///
+/// let mut read: RefVecBuf<'static, &'static str> = RefVecBuf::new(BufReader::new(&[]), 0);
+/// let short = [0x61u8, 0x01];
+/// read = RefVecBuf::new(BufReader::new(&short), 1);
+/// drop(read);
+/// ```
+pub struct RefVecBuf<'i, T> {
+    elements: Undecoded<'i, T>,
+    count: usize,
+}
+
+impl<'i, T: DeserializeShrinkWrap<'i>> RefVecBuf<'i, T> {
+    /// `elements_count` elements from `buf` on. They are not checked here: one that does not decode is an error
+    /// when it is iterated over or written.
+    pub fn new(buf: BufReader<'i>, elements_count: usize) -> Self {
+        Self {
+            elements: Undecoded::elements(buf),
+            count: elements_count,
+        }
+    }
+}
+
+impl<'i, T> RefVecBuf<'i, T> {
+    /// A reader at the first element, after the length of the list.
+    pub fn reader(&self) -> BufReader<'i> {
+        self.elements.reader()
+    }
+
+    /// How many elements the list says it has.
+    pub fn elements_count(&self) -> usize {
+        self.count
+    }
+}
+
+// not derived: a derive would ask for `T: Copy`
+impl<T> Clone for RefVecBuf<'_, T> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<T> Copy for RefVecBuf<'_, T> {}
+
+#[cfg(feature = "defmt")]
+impl<T> defmt::Format for RefVecBuf<'_, T> {
+    fn format(&self, f: defmt::Formatter) {
+        defmt::write!(
+            f,
+            "RefVecBuf {{ reader: {}, elements_count: {} }}",
+            self.reader(),
+            self.count
+        );
+    }
 }
 
 pub enum RefVecIter<'i, T> {
@@ -46,7 +112,7 @@ impl<T> RefVec<'_, T> {
     pub fn len(&self) -> usize {
         match self {
             RefVec::Slice { slice, .. } => slice.len(),
-            RefVec::Buf { elements_count, .. } => *elements_count,
+            RefVec::Buf(list) => list.count,
         }
     }
 
@@ -68,12 +134,9 @@ where
     pub fn iter(&self) -> RefVecIter<'i, T> {
         match self {
             RefVec::Slice { slice, .. } => RefVecIter::Slice { slice, pos: 0 },
-            RefVec::Buf {
-                buf,
-                elements_count,
-            } => RefVecIter::Buf {
-                buf: *buf,
-                elements_count: *elements_count,
+            RefVec::Buf(list) => RefVecIter::Buf {
+                buf: list.reader(),
+                elements_count: list.count,
                 pos: 0,
             },
         }
@@ -91,12 +154,10 @@ impl<'i> RefVec<'i, u8> {
     /// as [ser_shrink_wrap](SerializeShrinkWrap::ser_shrink_wrap), so an empty list writes no alignment either.
     pub fn ser_shrink_wrap_vec_u8(&self, wr: &mut BufWriter) -> Result<(), Error> {
         match self {
-            RefVec::Slice { slice, .. } => write_plain_list(wr, slice),
-            RefVec::Buf { buf, .. } => {
-                let mut buf = *buf;
-                // checked when the list was read, see DeserializeShrinkWrap below
-                let slice = buf.read_raw_slice(self.len())?;
-                write_plain_list(wr, slice)
+            RefVec::Slice { slice, .. } => write_plain_list(wr, slice.len(), slice),
+            RefVec::Buf(list) => {
+                let bytes = read_plain_list(list.reader(), list.count, 1)?;
+                write_plain_list(wr, list.count, bytes)
             }
         }
     }
@@ -104,15 +165,10 @@ impl<'i> RefVec<'i, u8> {
     pub fn as_slice(&self) -> &[u8] {
         match self {
             RefVec::Slice { slice, .. } => slice,
-            RefVec::Buf {
-                buf,
-                elements_count,
-                ..
-            } => {
-                let mut buf = *buf;
+            RefVec::Buf(list) => {
                 // RefVec::Buf is created during deserialization, at which point it is checked that there
                 // are actually element_count bytes available, see DeserializeShrinkWrap below.
-                buf.read_raw_slice(*elements_count).unwrap_or(&[])
+                list.reader().read_raw_slice(list.count).unwrap_or(&[])
             }
         }
     }
@@ -124,37 +180,32 @@ impl<'i> RefVec<'i, &'i str> {
     }
 }
 
-impl<'i, T> SerializeShrinkWrap for RefVec<'i, T>
-where
-    T: SerializeShrinkWrap + DeserializeShrinkWrap<'i> + Clone,
-{
+impl<T: SerializeShrinkWrap> SerializeShrinkWrap for RefVec<'_, T> {
     const ELEMENT_SIZE: ElementSize = ElementSize::UnsizedFinalStructure;
 
     fn ser_shrink_wrap(&self, wr: &mut BufWriter) -> Result<(), Error> {
         match self {
             RefVec::Slice { slice, .. } => {
                 if let Some(bytes) = plain_bytes(slice) {
-                    return write_plain_list(wr, bytes);
+                    return write_plain_list(wr, bytes.len(), bytes);
                 }
                 wr.write_rev_len(slice.len())?;
                 for item in slice.iter() {
                     wr.write(item)?;
                 }
             }
-            RefVec::Buf {
-                buf,
-                elements_count,
-            } => {
-                if T::PLAIN_BYTES == Some(1) && core::mem::size_of::<T>() == 1 {
-                    // checked when the list was read, see DeserializeShrinkWrap below
-                    let mut buf = *buf;
-                    let bytes = buf.read_raw_slice(*elements_count)?;
-                    return write_plain_list(wr, bytes);
+            RefVec::Buf(list) => {
+                if let Some(size) = T::WRITES_PLAIN_BYTES {
+                    let bytes = read_plain_list(list.reader(), list.count, size)?;
+                    return write_plain_list(wr, list.count, bytes);
                 }
-                wr.write_rev_len(*elements_count)?;
-                for item in self.iter() {
-                    let item = item?;
-                    wr.write(&item)?;
+                // Decoded and encoded again, not copied: where an element is aligned, and so how long it is, depends
+                // on the bit the list starts at, and its lengths are among those of the parent. The decoder is the
+                // one the list was read with, see RefVecBuf.
+                wr.write_rev_len(list.count)?;
+                let mut elements = list.elements;
+                for _ in 0..list.count {
+                    wr.write(&elements.decode()?)?;
                 }
             }
         }
@@ -162,22 +213,37 @@ where
     }
 }
 
-/// A list of one-byte plain elements (`u8`, `i8`): its length and its bytes in one copy, the same bytes as a write
-/// per element (an empty list writes nothing, not even the alignment [write_raw_slice](BufWriter::write_raw_slice)
-/// would). Not generic, so every such list shares it.
-fn write_plain_list(wr: &mut BufWriter, bytes: &[u8]) -> Result<(), Error> {
-    wr.write_rev_len(bytes.len())?;
+/// A list of `count` plain numbers (`u8`..`u128`, `i8`..`i128`, `f32`, `f64`), `bytes` being all of them: its length
+/// and one copy, the same bytes as a write per element, as each aligns to a byte and then puts its own (an empty list
+/// writes nothing, not even the alignment [write_raw_slice](BufWriter::write_raw_slice) would). Not generic, so every
+/// such list shares it.
+fn write_plain_list(wr: &mut BufWriter, count: usize, bytes: &[u8]) -> Result<(), Error> {
+    wr.write_rev_len(count)?;
     if !bytes.is_empty() {
         wr.write_raw_slice(bytes)?;
     }
     Ok(())
 }
 
-/// `slice` as its bytes when its elements are written as one plain byte each: `PLAIN_BYTES` is `Some(1)` (`u8`,
+/// The bytes of `count` plain numbers of `size` bytes at `rd`, none of them for an empty list, which does not align
+/// either. Checked when the list was read, but not for a list made by hand. Not generic, so every list shares it.
+fn read_plain_list<'i>(
+    mut rd: BufReader<'i>,
+    count: usize,
+    size: usize,
+) -> Result<&'i [u8], Error> {
+    match count.checked_mul(size) {
+        Some(0) => Ok(&[]),
+        Some(len) => rd.read_raw_slice(len),
+        None => Err(Error::OutOfBoundsReadRawSlice),
+    }
+}
+
+/// `slice` as its bytes when its elements are written as one plain byte each: `WRITES_PLAIN_BYTES` is `Some(1)` (`u8`,
 /// `i8`: their write aligns to a byte and puts the byte, as [write_raw_slice](BufWriter::write_raw_slice) does
 /// for the whole slice) and a `T` takes one byte of memory, so every element is one initialized byte.
-fn plain_bytes<'i, T: DeserializeShrinkWrap<'i>>(slice: &[T]) -> Option<&[u8]> {
-    if T::PLAIN_BYTES != Some(1) || core::mem::size_of::<T>() != 1 {
+fn plain_bytes<T: SerializeShrinkWrap>(slice: &[T]) -> Option<&[u8]> {
+    if T::WRITES_PLAIN_BYTES != Some(1) || core::mem::size_of::<T>() != 1 {
         return None;
     }
     // Safety: `T` is one byte in size, so the slice is `len` initialized bytes
@@ -185,10 +251,7 @@ fn plain_bytes<'i, T: DeserializeShrinkWrap<'i>>(slice: &[T]) -> Option<&[u8]> {
 }
 
 #[cfg(feature = "std")]
-impl<'i, T> crate::SerializeShrinkWrapOwned for RefVec<'i, T>
-where
-    T: crate::SerializeShrinkWrapOwned + DeserializeShrinkWrap<'i> + Clone,
-{
+impl<T: crate::SerializeShrinkWrapOwned> crate::SerializeShrinkWrapOwned for RefVec<'_, T> {
     const ELEMENT_SIZE: ElementSize = ElementSize::UnsizedFinalStructure;
 
     fn ser_shrink_wrap_owned(&self, wr: &mut crate::BufWriterOwned) -> Result<(), Error> {
@@ -197,22 +260,17 @@ where
                 wr.write_rev_len(slice.len())?;
                 T::ser_elements_owned(slice, wr)?;
             }
-            RefVec::Buf {
-                buf,
-                elements_count,
-            } => {
-                wr.write_rev_len(*elements_count)?;
-                if let Some(size) = T::PLAIN_BYTES {
-                    if *elements_count > 0 {
-                        // checked when the list was read, see DeserializeShrinkWrap below
-                        let mut buf = *buf;
-                        wr.write_raw_slice(buf.read_raw_slice(*elements_count * size)?)?;
+            RefVec::Buf(list) => {
+                wr.write_rev_len(list.count)?;
+                if let Some(size) = T::WRITES_PLAIN_BYTES {
+                    if list.count > 0 {
+                        wr.write_raw_slice(read_plain_list(list.reader(), list.count, size)?)?;
                     }
                     return Ok(());
                 }
-                for item in self.iter() {
-                    let item = item?;
-                    wr.write(&item)?;
+                let mut elements = list.elements;
+                for _ in 0..list.count {
+                    wr.write(&elements.decode()?)?;
                 }
             }
         }
@@ -247,19 +305,13 @@ impl<'i, T: DeserializeShrinkWrap<'i>> DeserializeShrinkWrap<'i> for RefVec<'i, 
         if let Some(size) = T::PLAIN_BYTES
             && skip_plain_list(rd, elements_count, size)
         {
-            return Ok(RefVec::Buf {
-                buf,
-                elements_count,
-            });
+            return Ok(RefVec::Buf(RefVecBuf::new(buf, elements_count)));
         }
         for _ in 0..elements_count {
             let _item: T = rd.read()?;
         }
 
-        Ok(RefVec::Buf {
-            buf,
-            elements_count,
-        })
+        Ok(RefVec::Buf(RefVecBuf::new(buf, elements_count)))
     }
 }
 

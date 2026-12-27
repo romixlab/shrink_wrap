@@ -137,7 +137,9 @@ fn plain_types() {
 fn enums_take_the_largest_variant() {
     tight(&named(), 4);
     tight(&Choice::Wide(u32::MAX), 6);
-    tight(&Far::C(0xFFFF), 1);
+    // the largest is a variant of a newer version, with any `u32` as its discriminant
+    tight(&Far::Unknown(u32::MAX), 1);
+    fits(&Far::C(0xFFFF));
     tight(&Small::On { level: 0xFF }, 1);
 }
 
@@ -337,4 +339,24 @@ fn usable_in_const_context() {
     const PLAIN: usize = MaxSize::buffer_len_of(<Plain as SerializeShrinkWrap>::MAX_SIZE).unwrap();
     let buf = [0u8; PLAIN];
     assert_eq!(buf.len(), fits(&plain()).0);
+}
+
+#[derive_shrink_wrap(
+    borrowed,
+    derive(Debug, Clone, PartialEq),
+    self_describing,
+    ww_repr = unib32
+)]
+enum Newer {
+    A,
+    B,
+    #[future_version]
+    Unknown(u16),
+}
+
+/// A discriminant from a newer version is larger than every known one, and is written back.
+#[test]
+fn unknown_discriminant_fits() {
+    tight(&Newer::Unknown(u16::MAX), 0);
+    fits(&Newer::B);
 }

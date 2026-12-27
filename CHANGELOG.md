@@ -22,6 +22,7 @@ its fuzz targets, its size bench and its docs pages.
 ### Fixes
 
 - `MAX_SIZE` counts padding by the exact bit position: a `bool`, a `Nibble` and 12 bytes are 13, not 14.
+- `MAX_SIZE` of a `unib32` enum has room for a newer version's discriminant, which is written back (SW-16).
 - `MAX_SIZE` counts the alignment of an empty evolvable value or string between bits, which it left out.
 - A field `a::RefVec<'i, Foo<'i>>`, a list named by its path, compiles: its consts name every lifetime `'static` (DER-10).
 

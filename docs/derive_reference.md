@@ -169,7 +169,8 @@ The variant, written or generated, follows these rules:
 - A smaller field keeps a small enum small: with `niche`, `Prefix`'s `Unknown(u16)` makes it 4 bytes instead of 8. A
   known discriminant beyond the field's type is a compile error. A discriminant read from the data beyond it fails
   with `Error::EnumFutureVersionOrMalformedData`, as without the variant.
-- The enum's bytes, `ELEMENT_SIZE` and `MAX_SIZE` are the same as without the variant.
+- The enum's bytes and `ELEMENT_SIZE` are the same as without the variant. So is `MAX_SIZE`, but with
+  `ww_repr = unib32` it has room for the largest discriminant the field holds: 6 nibbles for a `u16`.
 - New variants may carry data only in an `Unsized` enum, whose size slot skips their fields. A `sized` or
   `self_describing` enum has no size slot, so a reader can only read past new unit variants.
 - Writing `Unknown(d)` writes the discriminant `d` without fields, so a newer reader gets the variant back if it has

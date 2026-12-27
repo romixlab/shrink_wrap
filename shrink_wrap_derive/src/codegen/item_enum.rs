@@ -359,13 +359,22 @@ impl<'i> CGItemEnum<'i> {
                 };
             }
         });
+        // a newer version's tag is written back as it was read, without fields
+        let newer = match (&self.repr, self.future_version) {
+            (Repr::UNib32, Some(fv)) => {
+                let nibbles = shrink_wrap_len_nibbles(fv.max());
+                quote! { nibbles(#nibbles) }
+            }
+            _ => quote! { ZERO },
+        };
         quote! {{
             let payload: Option<Option<#max_size>> = None;
             #(#variants)*
-            match payload {
+            let known = match payload {
                 Some(payload) => #max_size::seq(Some(#max_size::#discriminant), payload),
                 None => Some(#max_size::#discriminant),
-            }
+            };
+            #max_size::one_of(known, Some(#max_size::#newer))
         }}
     }
 

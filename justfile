@@ -51,6 +51,7 @@ lint:
     cd size_bench/fw && cargo fmt --all --check
     cargo sort -w -g --check
     typos
+    cargo deny check
     cargo clippy --workspace --all-targets -- -D warnings
     cargo clippy --workspace --all-targets --all-features -- -D warnings
     RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features

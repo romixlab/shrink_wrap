@@ -45,7 +45,7 @@ and update the matching item in the same change when finishing one (conventions 
 ```sh
 just test --changed   # the crates changed against main and their dependents; before a session's work is ready
 just test             # everything: nextest, doctests, just check, a smoke run of every fuzz target
-just lint             # fmt, cargo sort -w -g, typos, clippy and rustdoc -D warnings, the C readers
+just lint             # fmt, cargo sort -w -g, typos, cargo deny, clippy and rustdoc -D warnings, the C readers
 just check            # no_std builds on Cortex-M0, M4F and RV32I, optimize-speed on nightly, a size_bench image
 just fuzz <target>    # one fuzz target until stopped (or for N seconds)
 just size-bench       # code size per case and target, `just size-bench --help`
